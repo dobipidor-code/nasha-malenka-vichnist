@@ -476,6 +476,28 @@ function updateKneelingPose(p,blend,dt){
  applyBoneRotation(r.rightForeArm,r.rightForeArmOriginal,elbow,0,.25,blend);
 }
 
+function resetKneelingPose(p){
+ if(!p.rig)return;
+ const r=p.rig;
+
+ restoreBone(r.leftThigh,r.leftThighOriginal);
+ restoreBone(r.rightThigh,r.rightThighOriginal);
+ restoreBone(r.leftShin,r.leftShinOriginal);
+ restoreBone(r.rightShin,r.rightShinOriginal);
+ restoreBone(r.leftFoot,r.leftFootOriginal);
+ restoreBone(r.rightFoot,r.rightFootOriginal);
+
+ restoreBone(r.leftArm,r.leftArmOriginal);
+ restoreBone(r.rightArm,r.rightArmOriginal);
+ restoreBone(r.leftForeArm,r.leftForeArmOriginal);
+ restoreBone(r.rightForeArm,r.rightForeArmOriginal);
+ restoreBone(r.hips,r.hipsOriginal);
+
+ if(r.hips&&r.hipsPositionOriginal){
+  r.hips.position.copy(r.hipsPositionOriginal);
+ }
+}
+
 /* ПОВІЛЬНЕ КИВАННЯ ГОЛОВОЮ ВПЕРЕД-НАЗАД */
 function updateHeadMotion(p,dt,isKneeling,isPetted=false){
  if(!p.rig)return;
@@ -813,7 +835,6 @@ function animate(){
  renderer.render(scene,camera);
 }
 
-/* СТАРТ */
 function startGame(){
  if(started)return;
  started=true;
