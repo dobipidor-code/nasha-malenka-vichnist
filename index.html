@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#07111d">
 <title>НАША МАЛЕНЬКА ВІЧНІСТЬ ❤️</title>
-
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111d;color:white;font-family:Arial,sans-serif;touch-action:none}
@@ -39,7 +38,6 @@ button{border:0;border-radius:9px;padding:9px 11px;color:white;background:#b7357
  #joyKnob{left:36px;top:36px}
 }
 </style>
-
 <script type="importmap">
 {
  "imports":{
@@ -49,7 +47,6 @@ button{border:0;border-radius:9px;padding:9px 11px;color:white;background:#b7357
 }
 </script>
 </head>
-
 <body>
 <div id="ui">
  <div id="top">
@@ -63,9 +60,7 @@ button{border:0;border-radius:9px;padding:9px 11px;color:white;background:#b7357
    <button id="joinRoom">УВІЙТИ</button>
   </div>
  </div>
-
  <div id="message"></div>
-
  <div id="controls">
   <div id="joyArea">
    <div id="joyBase"></div>
@@ -78,9 +73,7 @@ button{border:0;border-radius:9px;padding:9px 11px;color:white;background:#b7357
    <button class="action" id="action">ДІЯ ❤️</button>
   </div>
  </div>
-
  <div id="hint">Лівий джойстик: рух.<br>Проведи пальцем по світу: камера.</div>
-
  <div id="center">
   <div id="startBox">
    <h2>НАША МАЛЕНЬКА ВІЧНІСТЬ ❤️</h2>
@@ -106,18 +99,11 @@ const MODEL_URLS={
 let scene,camera,renderer,clock,me,remote;
 let peer=null,connection=null,started=false;
 let eventsConnected=false;
-
-let remoteTarget={
- x:5,z:5,yaw:0,moving:false,running:false,kneeling:false
-};
-
+let remoteTarget={x:5,z:5,yaw:0,moving:false,running:false,kneeling:false};
 let cameraYaw=0,cameraPitch=.22;
-let joyX=0,joyY=0,joyPointer=null;
-let cameraPointer=null;
+let joyX=0,joyY=0,joyPointer=null,cameraPointer=null;
 let lastPointerX=0,lastPointerY=0;
-
-let running=false,kneeling=false;
-let jumping=false,jumpVelocity=0;
+let running=false,kneeling=false,jumping=false,jumpVelocity=0;
 let messageTimer=null,lastSend=0;
 const keys={};
 
@@ -128,10 +114,8 @@ function say(t){
  clearTimeout(messageTimer);
  messageTimer=setTimeout(()=>e.style.opacity='0',2400);
 }
-
 function network(t){$('network').textContent=t}
 function mat(c,r=1){return new THREE.MeshStandardMaterial({color:c,roughness:r})}
-
 function addBox(p,x,y,z,sx,sy,sz,m){
  const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);
  o.position.set(x,y,z);
@@ -142,26 +126,19 @@ function addBox(p,x,y,z,sx,sy,sz,m){
 }
 
 /* СВІТ */
-
 function createWorld(){
  scene=new THREE.Scene();
  scene.background=new THREE.Color(0x9dbbd0);
  scene.fog=new THREE.Fog(0x9dbbd0,90,260);
 
  camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,700);
-
- renderer=new THREE.WebGLRenderer({
-  antialias:true,
-  powerPreference:'high-performance'
- });
-
+ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
  renderer.setSize(innerWidth,innerHeight);
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
  renderer.shadowMap.enabled=true;
  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  document.body.appendChild(renderer.domElement);
-
  clock=new THREE.Clock();
 
  scene.add(new THREE.HemisphereLight(0xdceeff,0x52677b,2));
@@ -172,10 +149,7 @@ function createWorld(){
  sun.shadow.mapSize.set(1024,1024);
  scene.add(sun);
 
- const ground=new THREE.Mesh(
-  new THREE.PlaneGeometry(500,500),
-  mat(0xe0e9ee)
- );
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),mat(0xe0e9ee));
  ground.rotation.x=-Math.PI/2;
  ground.receiveShadow=true;
  scene.add(ground);
@@ -190,9 +164,7 @@ function createWorld(){
 function createLake(){
  const l=new THREE.Mesh(
   new THREE.CircleGeometry(29,64),
-  new THREE.MeshStandardMaterial({
-   color:0x8fc8e3,metalness:.25,roughness:.2
-  })
+  new THREE.MeshStandardMaterial({color:0x8fc8e3,metalness:.25,roughness:.2})
  );
  l.rotation.x=-Math.PI/2;
  l.position.set(0,.035,-75);
@@ -212,24 +184,17 @@ function createTree(x,z,s=1){
  g.position.set(x,0,z);
  g.scale.setScalar(s);
 
- const tr=new THREE.Mesh(
-  new THREE.CylinderGeometry(.2,.35,3,7),
-  mat(0x554637)
- );
+ const tr=new THREE.Mesh(new THREE.CylinderGeometry(.2,.35,3,7),mat(0x554637));
  tr.position.y=1.5;
  tr.castShadow=true;
  g.add(tr);
 
  [0x234b46,0x315b51,0x3c665d].forEach((c,i)=>{
-  const q=new THREE.Mesh(
-   new THREE.ConeGeometry(2.3-i*.38,4.2,8),
-   mat(c)
-  );
+  const q=new THREE.Mesh(new THREE.ConeGeometry(2.3-i*.38,4.2,8),mat(c));
   q.position.y=3.3+i*1.6;
   q.castShadow=true;
   g.add(q);
  });
-
  scene.add(g);
 }
 
@@ -247,11 +212,7 @@ function createTrees(){
 function createCabin(x,z){
  const g=new THREE.Group();
  g.position.set(x,0,z);
-
- const wood=mat(0x76543e);
- const dark=mat(0x3d302b);
- const roof=mat(0x3a5261);
- const snow=mat(0xeaf3f7);
+ const wood=mat(0x76543e),dark=mat(0x3d302b),roof=mat(0x3a5261),snow=mat(0xeaf3f7);
 
  addBox(g,0,1.7,0,9,3.4,7,wood);
  addBox(g,0,3.5,0,9.5,.25,7.5,dark);
@@ -264,57 +225,41 @@ function createCabin(x,z){
  addBox(g,0,5.3,0,9.7,.18,7.8,snow);
  addBox(g,0,1.2,3.53,1.4,2.4,.15,dark);
 
- const w=new THREE.MeshStandardMaterial({
-  color:0xffd99b,emissive:0x9c5720,emissiveIntensity:.5
- });
+ const w=new THREE.MeshStandardMaterial({color:0xffd99b,emissive:0x9c5720,emissiveIntensity:.5});
  addBox(g,-2.8,2.1,3.57,1.3,1.1,.12,w);
  addBox(g,2.8,2.1,3.57,1.3,1.1,.12,w);
  scene.add(g);
 }
 
 function createCabins(){
- [[-30,-15],[35,-20],[-45,30],[48,30],[-20,-125],[35,-135]]
- .forEach(p=>createCabin(...p));
+ [[-30,-15],[35,-20],[-45,30],[48,30],[-20,-125],[35,-135]].forEach(p=>createCabin(...p));
 }
 
 function createPath(){
  const pts=[];
- for(let i=0;i<30;i++){
-  pts.push(new THREE.Vector3(Math.sin(i*.25)*12,.045,25-i*5));
- }
+ for(let i=0;i<30;i++)pts.push(new THREE.Vector3(Math.sin(i*.25)*12,.045,25-i*5));
  const c=new THREE.CatmullRomCurve3(pts);
- scene.add(new THREE.Mesh(
-  new THREE.TubeGeometry(c,100,2.4,8,false),
-  mat(0xc5d5dc)
- ));
+ scene.add(new THREE.Mesh(new THREE.TubeGeometry(c,100,2.4,8,false),mat(0xc5d5dc)));
 }
 
 let snowPoints;
-
 function createSnow(){
- const n=900;
- const p=new Float32Array(n*3);
+ const n=900,p=new Float32Array(n*3);
  for(let i=0;i<n;i++){
   p[i*3]=(Math.random()-.5)*180;
   p[i*3+1]=Math.random()*45;
   p[i*3+2]=(Math.random()-.5)*180;
  }
-
  const geo=new THREE.BufferGeometry();
  geo.setAttribute('position',new THREE.BufferAttribute(p,3));
- snowPoints=new THREE.Points(
-  geo,
-  new THREE.PointsMaterial({color:0xffffff,size:.22,transparent:true,opacity:.8})
- );
+ snowPoints=new THREE.Points(geo,new THREE.PointsMaterial({color:0xffffff,size:.22,transparent:true,opacity:.8}));
  scene.add(snowPoints);
 }
 
-/* РИГ ПЕРСОНАЖА ДЛЯ СПРАВЖНЬОГО СТАВАННЯ НА КОЛІНА */
-
+/* СКЕЛЕТ ПЕРСОНАЖА */
 function normalizeBoneName(name){
- return (name||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ return(name||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 }
-
 function findBone(bones,patterns){
  for(const pattern of patterns){
   const found=bones.find(b=>pattern.test(normalizeBoneName(b.name)));
@@ -328,70 +273,50 @@ function setupCharacterRig(player,model){
  model.traverse(o=>{if(o.isBone)all.push(o)});
 
  const rig={
-  leftThigh:findBone(all,[
-   /leftupleg$/,/leftthigh$/,/thighl$/,/uplegl$/,/mixamorigleftupleg$/
-  ]),
-  rightThigh:findBone(all,[
-   /rightupleg$/,/rightthigh$/,/thighr$/,/uplegr$/,/mixamorigrightupleg$/
-  ]),
-  leftShin:findBone(all,[
-   /leftleg$/,/leftcalf$/,/leftshin$/,/lowerlegl$/,/calfl$/,/mixamorigleftleg$/
-  ]),
-  rightShin:findBone(all,[
-   /rightleg$/,/rightcalf$/,/rightshin$/,/lowerlegr$/,/calfr$/,/mixamorigrightleg$/
-  ]),
+  leftThigh:findBone(all,[/leftupleg$/,/leftthigh$/,/thighl$/,/uplegl$/,/mixamorigleftupleg$/]),
+  rightThigh:findBone(all,[/rightupleg$/,/rightthigh$/,/thighr$/,/uplegr$/,/mixamorigrightupleg$/]),
+  leftShin:findBone(all,[/leftleg$/,/leftcalf$/,/leftshin$/,/lowerlegl$/,/calfl$/,/mixamorigleftleg$/]),
+  rightShin:findBone(all,[/rightleg$/,/rightcalf$/,/rightshin$/,/lowerlegr$/,/calfr$/,/mixamorigrightleg$/]),
   leftFoot:findBone(all,[/leftfoot$/,/footl$/,/mixamorigleftfoot$/]),
   rightFoot:findBone(all,[/rightfoot$/,/footr$/,/mixamorigrightfoot$/]),
-  hips:findBone(all,[/mixamorighips$/,/^hips$/,/^pelvis$/,/armaturehips$/])
+  hips:findBone(all,[/mixamorighips$/,/^hips$/,/^pelvis$/,/armaturehips$/]),
+  neck:findBone(all,[/mixamorigneck$/,/^neck$/,/neck1$/,/neckjoint$/]),
+  head:findBone(all,[/mixamorighead$/,/^head$/,/headjoint$/,/headend$/]),
+  leftArm:findBone(all,[/mixamorigleftarm$/,/leftupperarm$/,/leftarm$/,/upperarml$/,/arml$/]),
+  rightArm:findBone(all,[/mixamorigrightarm$/,/rightupperarm$/,/rightarm$/,/upperarmr$/,/armr$/]),
+  leftForeArm:findBone(all,[/mixamorigleftforearm$/,/leftforearm$/,/leftlowerarm$/,/forearml$/]),
+  rightForeArm:findBone(all,[/mixamorigrightforearm$/,/rightforearm$/,/rightlowerarm$/,/forearmr$/])
  };
 
  for(const [key,bone] of Object.entries(rig)){
   if(bone){
    rig[key+'Original']=bone.quaternion.clone();
+   if(key==='hips')rig.hipsPositionOriginal=bone.position.clone();
   }
  }
-
  player.rig=rig;
- player.poseRoot=new THREE.Group();
- player.group.add(player.poseRoot);
-
- /* Переносимо модель у poseRoot, щоб опускати її незалежно від руху */
- player.group.remove(model);
- player.poseRoot.add(model);
 
  console.log('Кістки персонажа:',Object.fromEntries(
   Object.entries(rig).filter(([k,v])=>v&&v.isBone).map(([k,v])=>[k,v.name])
  ));
 }
 
-/* ПЕРСОНАЖІ */
-
+/* ЗАВАНТАЖЕННЯ МОДЕЛЕЙ */
 function createCharacter(type,isRemote=false){
  const group=new THREE.Group();
 
  const player={
-  group,
-  poseRoot:null,
-  rig:null,
-  mixer:null,
-  actions:{},
-  currentAction:null,
-  model:null,
-  loaded:false,
-  isRemote,
-  moving:false,
-  animState:'',
-  kneelBlend:0
+  group,poseRoot:null,rig:null,mixer:null,actions:{},currentAction:null,
+  model:null,loaded:false,isRemote,moving:false,animState:'',
+  kneelBlend:0,headBobTime:0,headMotion:0,wasHeadKneeling:false,
+  armPushTime:0
  };
 
  scene.add(group);
 
  const file=type==='man'?'man-in-hoodie.glb':'woman-in-denim-jacket.glb';
- const url=MODEL_URLS[type];
 
- network(type==='man'?'Завантаження чоловічої моделі...':'Завантаження жіночої моделі...');
-
- loader.load(url,gltf=>{
+ loader.load(MODEL_URLS[type],gltf=>{
   const model=gltf.scene;
 
   model.traverse(obj=>{
@@ -406,8 +331,7 @@ function createCharacter(type,isRemote=false){
   });
 
   const box=new THREE.Box3().setFromObject(model);
-  const size=new THREE.Vector3();
-  const center=new THREE.Vector3();
+  const size=new THREE.Vector3(),center=new THREE.Vector3();
   box.getSize(size);
   box.getCenter(center);
 
@@ -416,8 +340,6 @@ function createCharacter(type,isRemote=false){
   model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
 
   player.model=model;
-
-  /* Створюємо окремий контейнер для процедурної пози */
   player.poseRoot=new THREE.Group();
   group.add(player.poseRoot);
   player.poseRoot.add(model);
@@ -431,15 +353,10 @@ function createCharacter(type,isRemote=false){
     const name=clip.name.toLowerCase();
     const action=player.mixer.clipAction(clip);
 
-    if(name.includes('idle')||name.includes('stand')){
-     player.actions.idle=action;
-    }else if(name.includes('walk')){
-     player.actions.walk=action;
-    }else if(name.includes('run')){
-     player.actions.run=action;
-    }else if(name.includes('crouch')||name.includes('kneel')||name.includes('sit')){
-     player.actions.kneel=action;
-    }
+    if(name.includes('idle')||name.includes('stand'))player.actions.idle=action;
+    else if(name.includes('walk'))player.actions.walk=action;
+    else if(name.includes('run'))player.actions.run=action;
+    else if(name.includes('crouch')||name.includes('kneel')||name.includes('sit'))player.actions.kneel=action;
    }
 
    const first=player.actions.idle||player.mixer.clipAction(gltf.animations[0]);
@@ -450,9 +367,9 @@ function createCharacter(type,isRemote=false){
   player.loaded=true;
   console.log('Модель завантажена:',file);
   console.log('Анімації:',gltf.animations.map(a=>a.name));
-  network('3D-персонажі завантажуються або готові ❤️');
+
  },undefined,error=>{
-  console.error('Помилка завантаження:',url,error);
+  console.error('Помилка завантаження:',MODEL_URLS[type],error);
   network('Помилка завантаження: '+file);
   say('Не вдалося завантажити '+file);
  });
@@ -468,25 +385,17 @@ function setRole(host){
  remote=createCharacter(host?'woman':'man',true);
 
  me.group.position.set(host?0:5,0,host?0:5);
- remote.group.position.set(host?5:0,0,host?0:5);
+ remote.group.position.set(host?5:0,0:5);
 
- remoteTarget={
-  x:remote.group.position.x,
-  z:remote.group.position.z,
-  yaw:0,moving:false,running:false,kneeling:false
- };
-
+ remoteTarget={x:remote.group.position.x,z:remote.group.position.z,yaw:0,moving:false,running:false,kneeling:false};
  cameraYaw=0;
  cameraPitch=.22;
 }
 
-/* АНІМАЦІЇ ТА ПОЗА */
-
+/* АНІМАЦІЇ */
 function setAnimation(p,name){
  if(!p||!p.mixer)return;
 
- /* Під час процедурного присідання вимикаємо кліпи,
-    інакше idle перезаписує повороти ніг */
  if(name==='kneel'){
   p.mixer.stopAllAction();
   p.currentAction=null;
@@ -494,14 +403,13 @@ function setAnimation(p,name){
  }
 
  let next;
-
  if(name==='run')next=p.actions.run||p.actions.walk||p.actions.idle;
  else if(name==='walk')next=p.actions.walk||p.actions.idle;
  else next=p.actions.idle||p.currentAction;
 
  if(!next||next===p.currentAction)return;
-
  if(p.currentAction)p.currentAction.fadeOut(.18);
+
  next.reset().fadeIn(.18).play();
  p.currentAction=next;
 }
@@ -512,41 +420,68 @@ function restoreBone(bone,original){
 
 function applyBoneRotation(bone,original,x,y=0,z=0,blend=1){
  if(!bone||!original)return;
-
- const offset=new THREE.Quaternion().setFromEuler(
+ const q=new THREE.Quaternion().setFromEuler(
   new THREE.Euler(x*blend,y*blend,z*blend,'XYZ')
  );
-
- bone.quaternion.copy(original).multiply(offset);
+ bone.quaternion.copy(original).multiply(q);
 }
 
-function updateKneelingPose(p,blend){
+/* ПОЗА НА КОЛІНАХ */
+function updateKneelingPose(p,blend,dt){
  if(!p.rig)return;
-
  const r=p.rig;
 
- /* Згинання стегон і гомілок у колінних суглобах */
- applyBoneRotation(r.leftThigh,r.leftThighOriginal,-1.30,0,0,blend);
- applyBoneRotation(r.rightThigh,r.rightThighOriginal,-1.30,0,0,blend);
+ if(p.poseRoot){
+  p.poseRoot.scale.set(1,1,1);
+  p.poseRoot.position.set(0,0,0);
+ }
 
- applyBoneRotation(r.leftShin,r.leftShinOriginal,2.35,0,0,blend);
- applyBoneRotation(r.rightShin,r.rightShinOriginal,2.35,0,0,blend);
+ // Коліна згинаються, таз опускається.
+ applyBoneRotation(r.leftThigh,r.leftThighOriginal,-1.42,0,0,blend);
+ applyBoneRotation(r.rightThigh,r.rightThighOriginal,-1.42,0,0,blend);
 
- applyBoneRotation(r.leftFoot,r.leftFootOriginal,-.85,0,0,blend);
- applyBoneRotation(r.rightFoot,r.rightFootOriginal,-.85,0,0,blend);
+ applyBoneRotation(r.leftShin,r.leftShinOriginal,1.32,0,0,blend);
+ applyBoneRotation(r.rightShin,r.rightShinOriginal,1.32,0,0,blend);
 
- /* Таз опускається, а не масштабується все тіло */
- if(r.hips&&r.hipsOriginal){
+ applyBoneRotation(r.leftFoot,r.leftFootOriginal,-.08,0,0,blend);
+ applyBoneRotation(r.rightFoot,r.rightFootOriginal,-.08,0,0,blend);
+
+ if(r.hips&&r.hipsPositionOriginal){
+  r.hips.position.y=r.hipsPositionOriginal.y-.48*blend;
   const q=new THREE.Quaternion().setFromEuler(
-   new THREE.Euler(.10*blend,0,0,'XYZ')
+   new THREE.Euler(.06*blend,0,0,'XYZ')
   );
   r.hips.quaternion.copy(r.hipsOriginal).multiply(q);
  }
 
- /* Контейнер опускає всю модель ближче до землі */
- if(p.poseRoot){
-  p.poseRoot.position.y=-.48*blend;
- }
+ // Руки зігнуті ПЕРЕД тілом тільки під час стояння на колінах.
+ // Рух вперед-назад плавний, кисті тримаються близько одна до одної.
+ p.armPushTime=(p.armPushTime||0)+dt*3.2;
+ const push=Math.sin(p.armPushTime)*.07;
+
+ const shoulder=-1.30+push;
+ const elbow=-1.00-push*.35;
+ const inward=.12;
+
+ applyBoneRotation(
+  r.leftArm,r.leftArmOriginal,
+  shoulder,0,inward,blend
+ );
+
+ applyBoneRotation(
+  r.rightArm,r.rightArmOriginal,
+  shoulder,0,-inward,blend
+ );
+
+ applyBoneRotation(
+  r.leftForeArm,r.leftForeArmOriginal,
+  elbow,0,-.04,blend
+ );
+
+ applyBoneRotation(
+  r.rightForeArm,r.rightForeArmOriginal,
+  elbow,0,.04,blend
+ );
 }
 
 function resetKneelingPose(p){
@@ -559,9 +494,59 @@ function resetKneelingPose(p){
  restoreBone(r.rightShin,r.rightShinOriginal);
  restoreBone(r.leftFoot,r.leftFootOriginal);
  restoreBone(r.rightFoot,r.rightFootOriginal);
+ restoreBone(r.leftArm,r.leftArmOriginal);
+ restoreBone(r.rightArm,r.rightArmOriginal);
+ restoreBone(r.leftForeArm,r.leftForeArmOriginal);
+ restoreBone(r.rightForeArm,r.rightForeArmOriginal);
  restoreBone(r.hips,r.hipsOriginal);
 
- if(p.poseRoot)p.poseRoot.position.y=0;
+ if(r.hips&&r.hipsPositionOriginal)r.hips.position.copy(r.hipsPositionOriginal);
+
+ if(p.poseRoot){
+  p.poseRoot.scale.set(1,1,1);
+  p.poseRoot.position.set(0,0,0);
+ }
+}
+
+/* РУХ ГОЛОВИ */
+function updateHeadMotion(p,dt,isKneeling){
+ if(!p.rig)return;
+
+ const r=p.rig;
+ const head=r.head;
+ const neck=r.neck;
+
+ if(!isKneeling){
+  p.headMotion=0;
+
+  if(p.wasHeadKneeling){
+   if(head&&r.headOriginal)head.quaternion.copy(r.headOriginal);
+   if(neck&&r.neckOriginal)neck.quaternion.copy(r.neckOriginal);
+   p.wasHeadKneeling=false;
+  }
+  return;
+ }
+
+ p.wasHeadKneeling=true;
+ if(!head&&!neck)return;
+
+ p.headBobTime=(p.headBobTime||0)+dt*9.0;
+ const amount=(1-Math.cos(p.headBobTime))*.19;
+ p.headMotion=amount;
+
+ if(neck&&r.neckOriginal){
+  const q=new THREE.Quaternion().setFromEuler(
+   new THREE.Euler(-amount*.40,0,0,'XYZ')
+  );
+  neck.quaternion.copy(r.neckOriginal).multiply(q);
+ }
+
+ if(head&&r.headOriginal){
+  const q=new THREE.Quaternion().setFromEuler(
+   new THREE.Euler(-amount*.60,0,0,'XYZ')
+  );
+  head.quaternion.copy(r.headOriginal).multiply(q);
+ }
 }
 
 function updatePose(p,dt,moving,isRunning,isKneeling){
@@ -583,32 +568,37 @@ function updatePose(p,dt,moving,isRunning,isKneeling){
   }
  }
 
- /* Не оновлюємо mixer, коли він вимкнений для процедурної пози */
  if(p.mixer&&p.animState!=='kneel')p.mixer.update(dt);
 
- if(p.kneelBlend>.001){
-  updateKneelingPose(p,p.kneelBlend);
- }else{
-  resetKneelingPose(p);
- }
+ if(p.kneelBlend>.001)updateKneelingPose(p,p.kneelBlend,dt);
+ else resetKneelingPose(p);
+
+ updateHeadMotion(p,dt,isKneeling);
 }
 
-/* РУХ */
-
+/* РУХ І ДЖОЙСТИК */
 function getMovement(forward,side){
- const s=Math.sin(cameraYaw);
- const c=Math.cos(cameraYaw);
+ // Напрямок вперед камери.
+ const forwardX=Math.sin(cameraYaw);
+ const forwardZ=Math.cos(cameraYaw);
 
- return {
-  x:s*forward+c*side,
-  z:c*forward-s*side
+ // Напрямок праворуч від камери.
+ const rightX=Math.cos(cameraYaw);
+ const rightZ=-Math.sin(cameraYaw);
+
+ return{
+  x:forwardX*forward+rightX*side,
+  z:forwardZ*forward+rightZ*side
  };
 }
 
 function updatePlayer(dt){
  if(!me)return;
 
+ // Вгору на джойстику = вперед, вниз = назад.
  const forward=(keys.w?1:0)-(keys.s?1:0)-joyY;
+
+ // Вправо на джойстику = вправо, вліво = вліво.
  const side=(keys.d?1:0)-(keys.a?1:0)+joyX;
 
  const mv=getMovement(forward,side);
@@ -619,13 +609,13 @@ function updatePlayer(dt){
   mv.z/=len;
  }
 
- const moving=len>.08;
+ const moving=len>.12;
  const speed=running?9.5:5;
 
- me.group.position.x+=mv.x*speed*dt;
- me.group.position.z+=mv.z*speed*dt;
-
  if(moving){
+  me.group.position.x+=mv.x*speed*dt;
+  me.group.position.z+=mv.z*speed*dt;
+
   const yaw=Math.atan2(mv.x,mv.z);
   const diff=Math.atan2(
    Math.sin(yaw-me.group.rotation.y),
@@ -651,19 +641,15 @@ function updatePlayer(dt){
   me.group.position.y=0;
  }
 
- updatePose(me,dt,moving,running,kneeling);
  me.moving=moving;
+ updatePose(me,dt,moving,running,kneeling);
 }
 
 function updateRemote(dt){
  if(!remote)return;
 
- remote.group.position.x=THREE.MathUtils.lerp(
-  remote.group.position.x,remoteTarget.x,Math.min(1,dt*8)
- );
- remote.group.position.z=THREE.MathUtils.lerp(
-  remote.group.position.z,remoteTarget.z,Math.min(1,dt*8)
- );
+ remote.group.position.x=THREE.MathUtils.lerp(remote.group.position.x,remoteTarget.x,Math.min(1,dt*8));
+ remote.group.position.z=THREE.MathUtils.lerp(remote.group.position.z,remoteTarget.z,Math.min(1,dt*8));
 
  const d=Math.atan2(
   Math.sin(remoteTarget.yaw-remote.group.rotation.y),
@@ -671,14 +657,10 @@ function updateRemote(dt){
  );
  remote.group.rotation.y+=d*Math.min(1,dt*8);
 
- updatePose(
-  remote,dt,remoteTarget.moving,
-  remoteTarget.running,remoteTarget.kneeling
- );
+ updatePose(remote,dt,remoteTarget.moving,remoteTarget.running,remoteTarget.kneeling);
 }
 
 /* КАМЕРА */
-
 const target=new THREE.Vector3();
 const desired=new THREE.Vector3();
 
@@ -702,8 +684,6 @@ function updateCamera(dt){
  camera.lookAt(target);
 }
 
-/* СНІГ */
-
 function updateSnow(dt){
  if(!snowPoints)return;
  const p=snowPoints.geometry.attributes.position.array;
@@ -713,12 +693,10 @@ function updateSnow(dt){
   p[i]+=Math.sin(performance.now()*.0005+i)*dt*.15;
   if(p[i+1]<0)p[i+1]=45;
  }
-
  snowPoints.geometry.attributes.position.needsUpdate=true;
 }
 
-/* ЦИКЛ */
-
+/* ІГРОВИЙ ЦИКЛ */
 function animate(){
  requestAnimationFrame(animate);
  if(!started)return;
@@ -745,8 +723,6 @@ function animate(){
  renderer.render(scene,camera);
 }
 
-/* ЗАПУСК */
-
 function startGame(){
  if(started)return;
  started=true;
@@ -762,7 +738,6 @@ function startGame(){
 }
 
 /* КЕРУВАННЯ */
-
 function connectEvents(){
  if(eventsConnected)return;
  eventsConnected=true;
@@ -776,9 +751,7 @@ function connectEvents(){
    jumping=true;
    jumpVelocity=7;
   }
-
   if(k==='shift')running=true;
-
   if(k==='c'){
    kneeling=true;
    $('kneel').textContent='ВСТАТИ';
@@ -789,7 +762,6 @@ function connectEvents(){
   const k=e.key.toLowerCase();
   keys[k]=false;
   if(k==='shift')running=false;
-
   if(k==='c'){
    kneeling=false;
    $('kneel').textContent='НА КОЛІНА';
@@ -797,7 +769,6 @@ function connectEvents(){
  });
 
  /* ДЖОЙСТИК */
-
  const area=$('joyArea');
  const knob=$('joyKnob');
 
@@ -813,8 +784,17 @@ function connectEvents(){
    dy=dy/len*max;
   }
 
-  joyX=dx/max;
-  joyY=dy/max;
+  // Нормалізація осей і невелика мертва зона.
+  let nx=dx/max;
+  let ny=dy/max;
+  const deadZone=.10;
+
+  if(Math.abs(nx)<deadZone)nx=0;
+  if(Math.abs(ny)<deadZone)ny=0;
+
+  joyX=THREE.MathUtils.clamp(nx,-1,1);
+  joyY=THREE.MathUtils.clamp(ny,-1,1);
+
   knob.style.transform=`translate(${dx}px,${dy}px)`;
  }
 
@@ -828,30 +808,39 @@ function connectEvents(){
  area.addEventListener('pointerdown',e=>{
   e.preventDefault();
   e.stopPropagation();
+
+  if(joyPointer!==null)return;
+
   joyPointer=e.pointerId;
   area.setPointerCapture(e.pointerId);
   moveJoy(e);
  });
 
  area.addEventListener('pointermove',e=>{
-  if(e.pointerId===joyPointer){
-   e.preventDefault();
-   moveJoy(e);
-  }
+  if(e.pointerId!==joyPointer)return;
+  e.preventDefault();
+  moveJoy(e);
  });
 
  area.addEventListener('pointerup',e=>{
   if(e.pointerId===joyPointer)resetJoy();
  });
- area.addEventListener('pointercancel',resetJoy);
- area.addEventListener('lostpointercapture',resetJoy);
+
+ area.addEventListener('pointercancel',e=>{
+  if(e.pointerId===joyPointer)resetJoy();
+ });
+
+ area.addEventListener('lostpointercapture',e=>{
+  if(e.pointerId===joyPointer)resetJoy();
+ });
 
  /* КАМЕРА */
-
  const canvas=renderer.domElement;
 
  canvas.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse'&&e.button!==0)return;
+  if(cameraPointer!==null)return;
+
   cameraPointer=e.pointerId;
   lastPointerX=e.clientX;
   lastPointerY=e.clientY;
@@ -863,7 +852,6 @@ function connectEvents(){
 
   const dx=e.clientX-lastPointerX;
   const dy=e.clientY-lastPointerY;
-
   lastPointerX=e.clientX;
   lastPointerY=e.clientY;
 
@@ -879,8 +867,6 @@ function connectEvents(){
  canvas.addEventListener('pointercancel',stopCam);
  canvas.addEventListener('lostpointercapture',stopCam);
 
- /* СТРИБОК */
-
  $('jump').addEventListener('pointerdown',e=>{
   e.preventDefault();
   e.stopPropagation();
@@ -889,8 +875,6 @@ function connectEvents(){
    jumpVelocity=7;
   }
  });
-
- /* БІГ */
 
  $('run').addEventListener('pointerdown',e=>{
   e.preventDefault();
@@ -902,13 +886,12 @@ function connectEvents(){
   $('run').addEventListener(ev,()=>running=false);
  });
 
- /* КОЛІНА */
-
  $('kneel').addEventListener('pointerdown',e=>{
   e.preventDefault();
   e.stopPropagation();
 
   kneeling=!kneeling;
+
   if(kneeling){
    jumping=false;
    jumpVelocity=0;
@@ -917,8 +900,6 @@ function connectEvents(){
 
   $('kneel').textContent=kneeling?'ВСТАТИ':'НА КОЛІНА';
  });
-
- /* ДІЯ */
 
  $('action').addEventListener('click',e=>{
   e.stopPropagation();
@@ -934,7 +915,6 @@ function connectEvents(){
 }
 
 /* МУЛЬТИПЛЕЄР */
-
 function handleConnection(conn){
  connection=conn;
 
@@ -970,6 +950,7 @@ function setupMultiplayer(){
 
   const room='eternity-'+Math.random().toString(36).slice(2,8);
   $('roomCode').value=room;
+
   peer=new Peer(room);
   network('Створюємо кімнату...');
 
@@ -1002,6 +983,7 @@ function setupMultiplayer(){
   }
 
   if(peer)peer.destroy();
+
   peer=new Peer();
   network('Підключення до кімнати...');
 
@@ -1020,7 +1002,6 @@ function setupMultiplayer(){
 
 $('start').addEventListener('click',startGame);
 setupMultiplayer();
-
 </script>
 </body>
 </html>
