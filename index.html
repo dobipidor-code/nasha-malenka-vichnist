@@ -45,6 +45,7 @@ button{border:0;border-radius:9px;padding:9px 11px;color:white;background:#b7357
 </script>
 </head>
 <body>
+
 <div id="ui">
  <div id="top">
   <div class="panel">
@@ -57,7 +58,9 @@ button{border:0;border-radius:9px;padding:9px 11px;color:white;background:#b7357
    <button id="joinRoom">УВІЙТИ</button>
   </div>
  </div>
+
  <div id="message"></div>
+
  <div id="controls">
   <div id="joyArea"><div id="joyBase"></div><div id="joyKnob"></div></div>
   <div id="buttons">
@@ -69,7 +72,9 @@ button{border:0;border-radius:9px;padding:9px 11px;color:white;background:#b7357
    <button class="action" id="switchCharacter" style="display:none">ТЕСТ: ЛІЗА</button>
   </div>
  </div>
+
  <div id="hint">Лівий джойстик: рух.<br>Проведи пальцем по світу: камера.</div>
+
  <div id="center">
   <div id="startBox">
    <h2>НАША МАЛЕНЬКА ВІЧНІСТЬ ❤️</h2>
@@ -92,13 +97,18 @@ const MODEL_URLS={
  woman:'https://dobipidor-code.github.io/nasha-malenka-vichnist/woman-in-denim-jacket.glb'
 };
 
-// ГОТОВЕ 3D-СЕЛО З GITHUB
-const VILLAGE_URL='https://dobipidor-code.github.io/nasha-malenka-vichnist/model.glb';
+const VILLAGE_MODEL_URL='https://dobipidor-code.github.io/nasha-malenka-vichnist/model.glb';
 
 let scene,camera,renderer,clock,me,remote;
 let peer=null,connection=null,started=false,eventsConnected=false;
 let isMalePlayer=true;
-let remoteTarget={x:5,z:5,yaw:0,moving:false,running:false,kneeling:false,petting:false};
+let villageModel=null;
+
+let remoteTarget={
+ x:5,z:5,yaw:0,moving:false,running:false,
+ kneeling:false,petting:false
+};
+
 let cameraYaw=0,cameraPitch=.22;
 let joyX=0,joyY=0,joyPointer=null,cameraPointer=null;
 let lastPointerX=0,lastPointerY=0;
@@ -107,24 +117,32 @@ let petting=false,beingPetted=false,pettingApproach=false;
 let messageTimer=null,lastSend=0;
 const keys={};
 
-let snowPoints,windParticles,groundMesh,sunLight,skyDome;
-let villageModel=null;
+let snowPoints,windParticles,sunLight;
 const clockTime={value:0};
 
 function say(t){
- const e=$('message');e.textContent=t;e.style.opacity='1';
+ const e=$('message');
+ e.textContent=t;
+ e.style.opacity='1';
  clearTimeout(messageTimer);
  messageTimer=setTimeout(()=>e.style.opacity='0',2400);
 }
+
 function network(t){$('network').textContent=t}
-function mat(c,r=1){return new THREE.MeshStandardMaterial({color:c,roughness:r})}
+
+function mat(c,r=1){
+ return new THREE.MeshStandardMaterial({color:c,roughness:r});
+}
 
 function addBox(p,x,y,z,sx,sy,sz,m){
  const o=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m);
- o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o;
+ o.position.set(x,y,z);
+ o.castShadow=true;
+ o.receiveShadow=true;
+ p.add(o);
+ return o;
 }
 
-/* ГРАФІЧНИЙ СВІТ */
 function createWorld(){
  scene=new THREE.Scene();
  scene.background=new THREE.Color(0x9dbbd0);
@@ -137,6 +155,7 @@ function createWorld(){
   powerPreference:'high-performance',
   alpha:false
  });
+
  renderer.setSize(innerWidth,innerHeight);
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
  renderer.shadowMap.enabled=true;
@@ -146,12 +165,11 @@ function createWorld(){
  renderer.toneMappingExposure=1.15;
  renderer.domElement.style.touchAction='none';
  document.body.appendChild(renderer.domElement);
+
  clock=new THREE.Clock();
 
  scene.add(new THREE.HemisphereLight(0xe5f4ff,0x617181,2.1));
-
- const ambient=new THREE.AmbientLight(0xc4d9ec,.35);
- scene.add(ambient);
+ scene.add(new THREE.AmbientLight(0xc4d9ec,.45));
 
  sunLight=new THREE.DirectionalLight(0xffe9cc,2.5);
  sunLight.position.set(-55,90,45);
@@ -173,88 +191,15 @@ function createWorld(){
  createTerrain();
  createLake();
  createTrees();
-
- // Завантажуємо готове село замість старих будиночків
  createVillage();
-
  createPath();
  createSnow();
  createAtmosphere();
 }
 
-/* ЗАВАНТАЖЕННЯ ГОТОВОГО СЕЛА */
-function createVillage(){
- network('Завантаження зимового села...');
-
- loader.load(
-  VILLAGE_URL,
-  gltf=>{
-   const village=gltf.scene;
-
-   village.traverse(obj=>{
-    if(obj.isMesh){
-     obj.castShadow=true;
-     obj.receiveShadow=true;
-
-     if(obj.material){
-      const materials=Array.isArray(obj.material)?obj.material:[obj.material];
-      materials.forEach(m=>{
-       if(m.map)m.map.colorSpace=THREE.SRGBColorSpace;
-       if(m.normalMap)m.normalMap.colorSpace=THREE.NoColorSpace;
-       m.roughness=Math.max(m.roughness||.6,.45);
-       m.needsUpdate=true;
-      });
-     }
-    }
-   });
-
-   // Центруємо модель відносно її геометрії
-   village.updateMatrixWorld(true);
-   let box=new THREE.Box3().setFromObject(village);
-   const size=new THREE.Vector3();
-   const center=new THREE.Vector3();
-   box.getSize(size);
-   box.getCenter(center);
-
-   const maxDimension=Math.max(size.x,size.z);
-   if(!Number.isFinite(maxDimension)||maxDimension<.001){
-    throw new Error('Некоректні розміри моделі села');
-   }
-
-   // Максимальна ширина/глибина села — 150 одиниць
-   const scale=150/maxDimension;
-   village.scale.setScalar(scale);
-
-   // Повторно обчислюємо межі вже масштабованої моделі
-   village.updateMatrixWorld(true);
-   box.setFromObject(village);
-   box.getCenter(center);
-
-   village.position.x-=center.x;
-   village.position.z-=center.z;
-   village.position.y-=box.min.y+terrainHeight(0,0)*-1;
-
-   village.updateMatrixWorld(true);
-   scene.add(village);
-   villageModel=village;
-
-   network('Зимове село завантажено ❤️');
-   say('Ласкаво просимо до нашого села ❤️');
-
-   console.log('3D-село завантажено',size);
-  },
-  undefined,
-  error=>{
-   console.error('Не вдалося завантажити model.glb:',error);
-   network('Резервна зимова локація');
-   say('Не вдалося завантажити село. Створюємо запасні будиночки.');
-   createCabins();
-  }
- );
-}
-
 function createSky(){
  const geo=new THREE.SphereGeometry(650,32,20);
+
  const m=new THREE.ShaderMaterial({
   side:THREE.BackSide,
   uniforms:{
@@ -281,8 +226,8 @@ function createSky(){
     gl_FragColor=vec4(c,1.0);
    }`
  });
- skyDome=new THREE.Mesh(geo,m);
- scene.add(skyDome);
+
+ scene.add(new THREE.Mesh(geo,m));
 
  const sunGlow=new THREE.Mesh(
   new THREE.SphereGeometry(5,24,24),
@@ -293,50 +238,49 @@ function createSky(){
 }
 
 function terrainHeight(x,z){
- return Math.sin(x*.035)*.45+
-        Math.cos(z*.032)*.38+
-        Math.sin((x+z)*.018)*.55;
+ return Math.sin(x*.035)*.18+
+        Math.cos(z*.032)*.16+
+        Math.sin((x+z)*.018)*.20;
 }
 
 function createTerrain(){
  const geo=new THREE.PlaneGeometry(500,500,100,100);
  const pos=geo.attributes.position;
+
  for(let i=0;i<pos.count;i++){
-  const x=pos.getX(i),z=pos.getY(i);
+  const x=pos.getX(i);
+  const z=pos.getY(i);
   pos.setZ(i,terrainHeight(x,-z));
  }
+
  geo.computeVertexNormals();
 
- const snowMat=new THREE.MeshStandardMaterial({
-  color:0xe7eef2,roughness:.96,
-  metalness:0,vertexColors:false
+ const groundMat=new THREE.MeshStandardMaterial({
+  color:0x777f7c,
+  roughness:1,
+  metalness:0
  });
- groundMesh=new THREE.Mesh(geo,snowMat);
- groundMesh.rotation.x=-Math.PI/2;
- groundMesh.receiveShadow=true;
- scene.add(groundMesh);
 
- const detail=new THREE.Mesh(
-  new THREE.PlaneGeometry(500,500),
-  new THREE.MeshStandardMaterial({
-   color:0xd8e7ed,roughness:1,transparent:true,opacity:.18
-  })
- );
- detail.rotation.x=-Math.PI/2;
- detail.position.y=.035;
- detail.receiveShadow=true;
- scene.add(detail);
+ const ground=new THREE.Mesh(geo,groundMat);
+ ground.rotation.x=-Math.PI/2;
+ ground.receiveShadow=true;
+ scene.add(ground);
 }
 
 function createLake(){
  const ice=new THREE.Mesh(
   new THREE.CircleGeometry(29,96),
   new THREE.MeshPhysicalMaterial({
-   color:0x8fc8e3,metalness:.3,roughness:.16,
-   clearcoat:1,clearcoatRoughness:.08,
-   transparent:true,opacity:.92
+   color:0x8fc8e3,
+   metalness:.3,
+   roughness:.16,
+   clearcoat:1,
+   clearcoatRoughness:.08,
+   transparent:true,
+   opacity:.92
   })
  );
+
  ice.rotation.x=-Math.PI/2;
  ice.position.set(0,.12,-75);
  ice.receiveShadow=true;
@@ -345,10 +289,14 @@ function createLake(){
  const rim=new THREE.Mesh(
   new THREE.TorusGeometry(29,.35,12,128),
   new THREE.MeshStandardMaterial({
-   color:0xe7f8ff,roughness:.3,metalness:.15,
-   emissive:0x4b9fca,emissiveIntensity:.3
+   color:0xe7f8ff,
+   roughness:.3,
+   metalness:.15,
+   emissive:0x4b9fca,
+   emissiveIntensity:.3
   })
  );
+
  rim.rotation.x=Math.PI/2;
  rim.position.set(0,.18,-75);
  scene.add(rim);
@@ -365,136 +313,199 @@ function createTree(x,z,s=1){
 
  const trunk=new THREE.Mesh(
   new THREE.CylinderGeometry(.2,.38,3.3,8),
-  new THREE.MeshStandardMaterial({color:0x554637,roughness:1})
+  mat(0x554637)
  );
- trunk.position.y=1.6;trunk.castShadow=true;g.add(trunk);
 
- const greens=[0x183f3b,0x24534b,0x315e54];
- greens.forEach((c,i)=>{
+ trunk.position.y=1.6;
+ trunk.castShadow=true;
+ g.add(trunk);
+
+ [0x183f3b,0x24534b,0x315e54].forEach((c,i)=>{
   const layer=new THREE.Mesh(
    new THREE.ConeGeometry(2.5-i*.36,4.4,9),
-   new THREE.MeshStandardMaterial({color:c,roughness:.95})
+   mat(c)
   );
+
   layer.position.y=3.4+i*1.55;
-  layer.castShadow=true;layer.receiveShadow=true;g.add(layer);
+  layer.castShadow=true;
+  layer.receiveShadow=true;
+  g.add(layer);
 
   const snowCap=new THREE.Mesh(
    new THREE.ConeGeometry(2.15-i*.34,3.7,9),
-   new THREE.MeshStandardMaterial({color:0xeaf3f7,roughness:1})
+   mat(0xdce8eb)
   );
+
   snowCap.position.y=3.72+i*1.55;
   snowCap.scale.set(1,.28,1);
-  snowCap.castShadow=true;g.add(snowCap);
+  snowCap.castShadow=true;
+  g.add(snowCap);
  });
+
  scene.add(g);
 }
 
 function createTrees(){
- for(let i=0;i<310;i++){
+ for(let i=0;i<240;i++){
   const a=Math.random()*Math.PI*2;
   const r=42+Math.random()*190;
-  const x=Math.cos(a)*r,z=Math.sin(a)*r;
+  const x=Math.cos(a)*r;
+  const z=Math.sin(a)*r;
+
   if(Math.hypot(x,z+75)<37)continue;
   createTree(x,z,.7+Math.random()*.85);
  }
 }
 
-function createCabin(x,z){
- const g=new THREE.Group();
- g.position.set(x,terrainHeight(x,z),z);
- const wood=mat(0x76543e),dark=mat(0x3d302b),roof=mat(0x344b5c),snow=mat(0xf1f7fa);
+function createVillage(){
+ network('Завантажуємо наше село ❤️');
 
- addBox(g,0,1.7,0,9,3.4,7,wood);
- addBox(g,0,3.5,0,9.5,.25,7.5,dark);
+ loader.load(VILLAGE_MODEL_URL,gltf=>{
+  const model=gltf.scene;
 
- const a=addBox(g,-2.3,4.2,0,5.2,.3,8,roof);
- a.rotation.z=-.45;
- const b=addBox(g,2.3,4.2,0,5.2,.3,8,roof);
- b.rotation.z=.45;
+  model.traverse(obj=>{
+   if(obj.isMesh){
+    obj.castShadow=true;
+    obj.receiveShadow=true;
 
- const roofSnow=addBox(g,0,5.05,0,9.8,.25,7.9,snow);
- roofSnow.castShadow=true;
+    const materials=Array.isArray(obj.material)?obj.material:[obj.material];
 
- addBox(g,0,1.2,3.53,1.4,2.4,.15,dark);
+    materials.forEach(material=>{
+     if(material&&material.map){
+      material.map.colorSpace=THREE.SRGBColorSpace;
+      material.map.needsUpdate=true;
+     }
+    });
+   }
+  });
 
- const windowMat=new THREE.MeshStandardMaterial({
-  color:0xffd99b,emissive:0xffa64a,emissiveIntensity:1.2,
-  roughness:.25
+  model.updateMatrixWorld(true);
+
+  const bounds=new THREE.Box3().setFromObject(model);
+  const size=new THREE.Vector3();
+  const center=new THREE.Vector3();
+
+  bounds.getSize(size);
+  bounds.getCenter(center);
+
+  if(size.x<.001||size.z<.001){
+   network('Помилка: модель села має неправильний розмір');
+   console.error('Некоректні розміри моделі села:',size);
+   return;
+  }
+
+  const largestSide=Math.max(size.x,size.z);
+  const targetSize=58;
+  const scale=targetSize/largestSide;
+
+  const village=new THREE.Group();
+
+  model.scale.setScalar(scale);
+  model.position.set(
+   -center.x*scale,
+   -bounds.min.y*scale,
+   -center.z*scale
+  );
+
+  village.add(model);
+  village.position.set(0,terrainHeight(0,0),0);
+
+  scene.add(village);
+  villageModel=village;
+
+  village.updateMatrixWorld(true);
+
+  const finalBounds=new THREE.Box3().setFromObject(village);
+  const finalSize=new THREE.Vector3();
+  finalBounds.getSize(finalSize);
+
+  village.position.y+=terrainHeight(0,0)-finalBounds.min.y;
+
+  network('Наше село завантажено ❤️');
+  say('Ласкаво просимо до нашого села ❤️');
+
+  console.log('Оригінальне село завантажено:',{
+   originalSize:size,finalSize,scale
+  });
+ },
+ undefined,
+ error=>{
+  console.error('Помилка завантаження model.glb:',error);
+  network('Помилка завантаження села');
+  say('Не вдалося завантажити model.glb');
  });
- addBox(g,-2.8,2.1,3.57,1.3,1.1,.12,windowMat);
- addBox(g,2.8,2.1,3.57,1.3,1.1,.12,windowMat);
-
- const windowLight=new THREE.PointLight(0xffb969,1.4,13);
- windowLight.position.set(0,2.4,5);
- g.add(windowLight);
-
- const chimney=addBox(g,2.8,5,0,1,2,1,dark);
- addBox(g,2.8,6.05,0,1.3,.2,1.3,snow);
-
- scene.add(g);
-}
-
-function createCabins(){
- [[-30,-15],[35,-20],[-45,30],[48,30],[-20,-125],[35,-135]].forEach(p=>createCabin(...p));
 }
 
 function createPath(){
  const pts=[];
+
  for(let i=0;i<30;i++){
-  pts.push(new THREE.Vector3(Math.sin(i*.25)*12,.07,25-i*5));
+  pts.push(new THREE.Vector3(Math.sin(i*.25)*12,.07,25-i*1.5));
  }
+
  const curve=new THREE.CatmullRomCurve3(pts);
+
  const path=new THREE.Mesh(
-  new THREE.TubeGeometry(curve,120,2.8,10,false),
-  new THREE.MeshStandardMaterial({color:0xc5d5dc,roughness:.95})
+  new THREE.TubeGeometry(curve,120,1.7,10,false),
+  new THREE.MeshStandardMaterial({color:0x9aa7a8,roughness:1})
  );
+
  path.receiveShadow=true;
  scene.add(path);
 }
 
 function createSnow(){
- const n=1500,p=new Float32Array(n*3);
+ const n=115;
+ const p=new Float32Array(n*3);
+
  for(let i=0;i<n;i++){
-  p[i*3]=(Math.random()-.5)*190;
-  p[i*3+1]=Math.random()*48;
-  p[i*3+2]=(Math.random()-.5)*190;
+  p[i*3]=(Math.random()-.5)*90;
+  p[i*3+1]=Math.random()*24+3;
+  p[i*3+2]=(Math.random()-.5)*90;
  }
+
  const geo=new THREE.BufferGeometry();
  geo.setAttribute('position',new THREE.BufferAttribute(p,3));
+
  snowPoints=new THREE.Points(
   geo,
   new THREE.PointsMaterial({
-   color:0xffffff,size:.19,transparent:true,
-   opacity:.85,depthWrite:false
+   color:0xffffff,size:.075,transparent:true,
+   opacity:.35,depthWrite:false
   })
  );
+
  scene.add(snowPoints);
 }
 
 function createAtmosphere(){
- const count=180;
+ const count=25;
  const positions=new Float32Array(count*3);
+
  for(let i=0;i<count;i++){
-  positions[i*3]=(Math.random()-.5)*150;
-  positions[i*3+1]=Math.random()*12;
-  positions[i*3+2]=(Math.random()-.5)*150;
+  positions[i*3]=(Math.random()-.5)*90;
+  positions[i*3+1]=Math.random()*8+2;
+  positions[i*3+2]=(Math.random()-.5)*90;
  }
+
  const geo=new THREE.BufferGeometry();
  geo.setAttribute('position',new THREE.BufferAttribute(positions,3));
+
  windParticles=new THREE.Points(
   geo,
   new THREE.PointsMaterial({
-   color:0xd9efff,size:.055,transparent:true,
-   opacity:.32,depthWrite:false
+   color:0xd9efff,size:.025,transparent:true,
+   opacity:.10,depthWrite:false
   })
  );
+
  scene.add(windParticles);
 }
 
-/* СКЕЛЕТ */
 function normalizeBoneName(name){
  return(name||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 }
+
 function findBone(bones,patterns){
  for(const pattern of patterns){
   const found=bones.find(b=>pattern.test(normalizeBoneName(b.name)));
@@ -502,9 +513,11 @@ function findBone(bones,patterns){
  }
  return null;
 }
+
 function setupCharacterRig(player,model){
  const all=[];
  model.traverse(o=>{if(o.isBone)all.push(o)});
+
  const rig={
   leftThigh:findBone(all,[/leftupleg$/,/leftthigh$/,/thighl$/,/uplegl$/]),
   rightThigh:findBone(all,[/rightupleg$/,/rightthigh$/,/thighr$/,/uplegr$/]),
@@ -520,36 +533,45 @@ function setupCharacterRig(player,model){
   leftForeArm:findBone(all,[/mixamorigleftforearm$/,/leftforearm$/,/leftlowerarm$/,/forearml$/]),
   rightForeArm:findBone(all,[/mixamorigrightforearm$/,/rightforearm$/,/rightlowerarm$/,/forearmr$/])
  };
+
  for(const [key,bone] of Object.entries(rig)){
   if(bone){
    rig[key+'Original']=bone.quaternion.clone();
    if(key==='hips')rig.hipsPositionOriginal=bone.position.clone();
   }
  }
+
  player.rig=rig;
- console.log('Знайдені кістки:',Object.fromEntries(
-  Object.entries(rig).filter(([k,v])=>v&&v.isBone).map(([k,v])=>[k,v.name])
- ));
+ console.log('Кістки персонажа знайдені');
 }
 
-/* МОДЕЛІ ПЕРСОНАЖІВ */
+/* ПЕРСОНАЖІ: ВИСОТА 4.2 */
+
 function createCharacter(type,isRemote=false){
  const group=new THREE.Group();
+
  const player={
-  group,poseRoot:null,rig:null,mixer:null,actions:{},currentAction:null,
-  model:null,loaded:false,isRemote,moving:false,animState:'',
-  kneelBlend:0,headBobTime:0,wasHeadKneeling:false,armPushTime:0
+  group,poseRoot:null,rig:null,mixer:null,actions:{},
+  currentAction:null,model:null,loaded:false,isRemote,
+  moving:false,animState:'',kneelBlend:0,
+  headBobTime:0,wasHeadKneeling:false,armPushTime:0
  };
+
  scene.add(group);
+
  const file=type==='man'?'man-in-hoodie.glb':'woman-in-denim-jacket.glb';
 
  loader.load(MODEL_URLS[type],gltf=>{
   const model=gltf.scene;
+
   model.traverse(obj=>{
    if(obj.isMesh){
-    obj.castShadow=true;obj.receiveShadow=true;
+    obj.castShadow=true;
+    obj.receiveShadow=true;
+
     if(obj.material){
      const materials=Array.isArray(obj.material)?obj.material:[obj.material];
+
      materials.forEach(m=>{
       if(m.map)m.map.colorSpace=THREE.SRGBColorSpace;
       m.roughness=Math.max(m.roughness||.6,.45);
@@ -557,115 +579,179 @@ function createCharacter(type,isRemote=false){
     }
    }
   });
+
   const box=new THREE.Box3().setFromObject(model);
-  const size=new THREE.Vector3(),center=new THREE.Vector3();
-  box.getSize(size);box.getCenter(center);
-  const scale=1.8/Math.max(size.y,.001);
+  const size=new THREE.Vector3();
+  const center=new THREE.Vector3();
+
+  box.getSize(size);
+  box.getCenter(center);
+
+  // Обидва персонажі мають висоту 4.2.
+  const scale=4.2/Math.max(size.y,.001);
+
   model.scale.setScalar(scale);
   model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
+
   player.model=model;
   player.poseRoot=new THREE.Group();
   group.add(player.poseRoot);
   player.poseRoot.add(model);
+
   setupCharacterRig(player,model);
 
   if(gltf.animations&&gltf.animations.length){
    player.mixer=new THREE.AnimationMixer(model);
+
    for(const clip of gltf.animations){
     const name=clip.name.toLowerCase();
     const action=player.mixer.clipAction(clip);
+
     if(name.includes('idle')||name.includes('stand'))player.actions.idle=action;
     else if(name.includes('walk'))player.actions.walk=action;
     else if(name.includes('run'))player.actions.run=action;
    }
+
    const first=player.actions.idle||player.mixer.clipAction(gltf.animations[0]);
-   first.reset().play();player.currentAction=first;
+   first.reset().play();
+   player.currentAction=first;
   }
+
   player.loaded=true;
-  console.log('Модель завантажена:',file);
-  console.log('Анімації:',gltf.animations.map(a=>a.name));
+  console.log('Модель персонажа завантажена:',file);
+
  },undefined,error=>{
   console.error('Помилка завантаження:',MODEL_URLS[type],error);
   network('Помилка завантаження: '+file);
   say('Не вдалося завантажити '+file);
  });
+
  return player;
 }
 
-/* РОЛІ */
 function setRole(host){
  if(me)scene.remove(me.group);
  if(remote)scene.remove(remote.group);
+
  isMalePlayer=host;
- petting=false;pettingApproach=false;beingPetted=false;
- running=false;kneeling=false;jumping=false;jumpVelocity=0;
- joyX=0;joyY=0;
+ petting=false;
+ pettingApproach=false;
+ beingPetted=false;
+ running=false;
+ kneeling=false;
+ jumping=false;
+ jumpVelocity=0;
+ joyX=0;
+ joyY=0;
+
  $('joyKnob').style.transform='translate(0px,0px)';
  $('kneel').textContent='НА КОЛІНА';
+
  me=createCharacter(host?'man':'woman');
  remote=createCharacter(host?'woman':'man',true);
+
  me.group.position.set(host?0:5,0,host?0:5);
- remote.group.position.set(host?5:0,0,host?0:5);
- remoteTarget={x:remote.group.position.x,z:remote.group.position.z,yaw:0,moving:false,running:false,kneeling:false,petting:false};
- cameraYaw=0;cameraPitch=.22;
+ remote.group.position.set(host?5:0,0,host?5:0);
+
+ remoteTarget={
+  x:remote.group.position.x,
+  z:remote.group.position.z,
+  yaw:0,moving:false,running:false,
+  kneeling:false,petting:false
+ };
+
+ cameraYaw=0;
+ cameraPitch=.22;
  updateSwitchButton();
 }
 
 function updateSwitchButton(){
  const button=$('switchCharacter');
  if(!started)return;
+
  button.style.display='block';
  button.textContent=isMalePlayer?'ТЕСТ: ЛІЗА':'ТЕСТ: Я';
 }
+
 function switchTestCharacter(){
  if(!started)return;
- if(peer||connection){say('Перемикач доступний тільки до створення кімнати');return}
+
+ if(peer||connection){
+  say('Перемикач доступний тільки до створення кімнати');
+  return;
+ }
+
  const nextRole=!isMalePlayer;
  setRole(nextRole);
  say(nextRole?'Ти граєш за себе ❤️':'Ти граєш за Лізу ❤️');
 }
 
-/* АНІМАЦІЇ */
 function setAnimation(p,name){
  if(!p||!p.mixer)return;
+
  let next;
+
  if(name==='run')next=p.actions.run||p.actions.walk||p.actions.idle;
  else if(name==='walk')next=p.actions.walk||p.actions.idle;
  else next=p.actions.idle||p.currentAction;
+
  if(!next||next===p.currentAction)return;
+
  if(p.currentAction)p.currentAction.fadeOut(.15);
- next.reset().fadeIn(.15).play();p.currentAction=next;
+ next.reset().fadeIn(.15).play();
+ p.currentAction=next;
 }
-function restoreBone(bone,original){if(bone&&original)bone.quaternion.copy(original)}
+
+function restoreBone(bone,original){
+ if(bone&&original)bone.quaternion.copy(original);
+}
+
 function applyBoneRotation(bone,original,x,y=0,z=0,blend=1){
  if(!bone||!original)return;
- const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(x*blend,y*blend,z*blend,'XYZ'));
+
+ const q=new THREE.Quaternion().setFromEuler(
+  new THREE.Euler(x*blend,y*blend,z*blend,'XYZ')
+ );
+
  bone.quaternion.copy(original).multiply(q);
 }
+
 function updateKneelingPose(p,blend,dt){
  if(!p.rig)return;
+
  const r=p.rig;
+
  applyBoneRotation(r.leftThigh,r.leftThighOriginal,-1.42,0,0,blend);
  applyBoneRotation(r.rightThigh,r.rightThighOriginal,-1.42,0,0,blend);
  applyBoneRotation(r.leftShin,r.leftShinOriginal,1.32,0,0,blend);
  applyBoneRotation(r.rightShin,r.rightShinOriginal,1.32,0,0,blend);
  applyBoneRotation(r.leftFoot,r.leftFootOriginal,-.08,0,0,blend);
  applyBoneRotation(r.rightFoot,r.rightFootOriginal,-.08,0,0,blend);
+
  if(r.hips&&r.hipsPositionOriginal){
   r.hips.position.y=r.hipsPositionOriginal.y-.48*blend;
-  const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(.06*blend,0,0,'XYZ'));
+
+  const q=new THREE.Quaternion().setFromEuler(
+   new THREE.Euler(.06*blend,0,0,'XYZ')
+  );
+
   r.hips.quaternion.copy(r.hipsOriginal).multiply(q);
  }
+
  p.armPushTime=(p.armPushTime||0)+dt*2;
  const push=Math.sin(p.armPushTime)*.025;
+
  applyBoneRotation(r.leftArm,r.leftArmOriginal,-.85+push,0,.16,blend);
  applyBoneRotation(r.rightArm,r.rightArmOriginal,-.85+push,0,-.16,blend);
  applyBoneRotation(r.leftForeArm,r.leftForeArmOriginal,-1.15,0,-.12,blend);
  applyBoneRotation(r.rightForeArm,r.rightForeArmOriginal,-1.15,0,.12,blend);
 }
+
 function resetKneelingPose(p){
  if(!p.rig)return;
+
  const r=p.rig;
+
  restoreBone(r.leftThigh,r.leftThighOriginal);
  restoreBone(r.rightThigh,r.rightThighOriginal);
  restoreBone(r.leftShin,r.leftShinOriginal);
@@ -677,348 +763,719 @@ function resetKneelingPose(p){
  restoreBone(r.leftForeArm,r.leftForeArmOriginal);
  restoreBone(r.rightForeArm,r.rightForeArmOriginal);
  restoreBone(r.hips,r.hipsOriginal);
- if(r.hips&&r.hipsPositionOriginal)r.hips.position.copy(r.hipsPositionOriginal);
+
+ if(r.hips&&r.hipsPositionOriginal){
+  r.hips.position.copy(r.hipsPositionOriginal);
+ }
 }
+
 function updateHeadMotion(p,dt,isKneeling,isPetted=false){
  if(!p.rig)return;
- const r=p.rig,head=r.head,neck=r.neck;
+
+ const r=p.rig;
+ const head=r.head;
+ const neck=r.neck;
+
  if(!isKneeling){
   if(p.wasHeadKneeling){
-   restoreBone(head,r.headOriginal);restoreBone(neck,r.neckOriginal);
+   restoreBone(head,r.headOriginal);
+   restoreBone(neck,r.neckOriginal);
    p.wasHeadKneeling=false;
   }
   return;
  }
+
  p.wasHeadKneeling=true;
  if(!head&&!neck)return;
+
  p.headBobTime=(p.headBobTime||0)+dt*(isPetted?9:3.5);
- const amount=isPetted?Math.sin(p.headBobTime)*.30:(1-Math.cos(p.headBobTime))*.08;
+
+ const amount=isPetted
+  ?Math.sin(p.headBobTime)*.30
+  :(1-Math.cos(p.headBobTime))*.08;
+
  if(neck&&r.neckOriginal){
-  const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(-amount*.45,0,0,'XYZ'));
+  const q=new THREE.Quaternion().setFromEuler(
+   new THREE.Euler(-amount*.45,0,0,'XYZ')
+  );
   neck.quaternion.copy(r.neckOriginal).multiply(q);
  }
+
  if(head&&r.headOriginal){
-  const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(-amount,0,0,'XYZ'));
+  const q=new THREE.Quaternion().setFromEuler(
+   new THREE.Euler(-amount,0,0,'XYZ')
+  );
   head.quaternion.copy(r.headOriginal).multiply(q);
  }
 }
+
 function updatePose(p,dt,moving,isRunning,isKneeling,isPetted=false){
  if(!p)return;
+
  const activeKneel=isKneeling||isPetted;
- const targetBlend=activeKneel?1:0;
- p.kneelBlend=THREE.MathUtils.damp(p.kneelBlend,targetBlend,10,dt);
+ p.kneelBlend=THREE.MathUtils.damp(p.kneelBlend,activeKneel?1:0,10,dt);
+
  const anim=moving?(isRunning?'run':'walk'):'idle';
- if(!activeKneel&&anim!==p.animState){setAnimation(p,anim);p.animState=anim}
+
+ if(!activeKneel&&anim!==p.animState){
+  setAnimation(p,anim);
+  p.animState=anim;
+ }
+
  if(p.mixer&&!activeKneel)p.mixer.update(dt);
+
  if(p.kneelBlend>.001)updateKneelingPose(p,p.kneelBlend,dt);
  else resetKneelingPose(p);
+
  updateHeadMotion(p,dt,activeKneel,isPetted);
 }
 
-/* РУХ */
 function getMovement(forward,side){
- const fx=Math.sin(cameraYaw),fz=Math.cos(cameraYaw);
- const rx=Math.cos(cameraYaw),rz=-Math.sin(cameraYaw);
- let x=fx*forward+rx*side,z=fz*forward+rz*side;
+ const fx=Math.sin(cameraYaw);
+ const fz=Math.cos(cameraYaw);
+ const rx=Math.cos(cameraYaw);
+ const rz=-Math.sin(cameraYaw);
+
+ let x=fx*forward+rx*side;
+ let z=fz*forward+rz*side;
+
  const length=Math.hypot(x,z);
- if(length>1){x/=length;z/=length}
+
+ if(length>1){
+  x/=length;
+  z/=length;
+ }
+
  return{x,z};
 }
+
 function faceCharacter(character,targetCharacter,dt,speed=10){
  if(!character||!targetCharacter)return;
+
  const dx=targetCharacter.group.position.x-character.group.position.x;
  const dz=targetCharacter.group.position.z-character.group.position.z;
+
  const desiredYaw=Math.atan2(dx,dz);
+
  let difference=desiredYaw-character.group.rotation.y;
  difference=Math.atan2(Math.sin(difference),Math.cos(difference));
+
  character.group.rotation.y+=difference*Math.min(1,dt*speed);
 }
+
 function updatePlayer(dt){
  if(!me)return;
+
  if(pettingApproach&&remote&&remote.loaded){
   const dx=remote.group.position.x-me.group.position.x;
   const dz=remote.group.position.z-me.group.position.z;
-  const distance=Math.hypot(dx,dz),stopDistance=.30;
+
+  const distance=Math.hypot(dx,dz);
+
+  // Ліза зупиняється на відстані 0.5 від твого персонажа.
+  const stopDistance=.5;
+
   if(distance>stopDistance){
    const step=Math.min(distance-stopDistance,4.2*dt);
+
    me.group.position.x+=(dx/distance)*step;
    me.group.position.z+=(dz/distance)*step;
+
    faceCharacter(me,remote,dt,10);
-   me.moving=true;updatePose(me,dt,true,false,false,false);
+   me.moving=true;
+   updatePose(me,dt,true,false,false,false);
+
   }else{
-   pettingApproach=false;petting=true;beingPetted=false;
-   remoteTarget.petting=false;remoteTarget.kneeling=false;
-   remoteTarget.moving=false;remoteTarget.running=false;
-   me.moving=false;faceCharacter(me,remote,dt,12);
-   updatePose(me,dt,false,false,true,true);say('❤️');
+   pettingApproach=false;
+   petting=true;
+   beingPetted=false;
+
+   remoteTarget.petting=false;
+   remoteTarget.kneeling=false;
+   remoteTarget.moving=false;
+   remoteTarget.running=false;
+
+   me.moving=false;
+   faceCharacter(me,remote,dt,12);
+   updatePose(me,dt,false,false,true,true);
+   say('❤️');
   }
+
   return;
  }
+
  let forward=(keys.w?1:0)-(keys.s?1:0)-joyY;
  let side=(keys.d?1:0)-(keys.a?1:0)+joyX;
+
  const inputLength=Math.hypot(forward,side);
- if(inputLength>1){forward/=inputLength;side/=inputLength}
+
+ if(inputLength>1){
+  forward/=inputLength;
+  side/=inputLength;
+ }
+
  const mv=getMovement(forward,side);
  const moving=Math.hypot(mv.x,mv.z)>.08;
  const speed=running?9.5:5;
  const movementLocked=beingPetted||petting;
+
  if(moving&&!movementLocked){
   me.group.position.x+=mv.x*speed*dt;
   me.group.position.z+=mv.z*speed*dt;
+
   const desiredYaw=Math.atan2(mv.x,mv.z);
+
   let difference=desiredYaw-me.group.rotation.y;
   difference=Math.atan2(Math.sin(difference),Math.cos(difference));
+
   me.group.rotation.y+=difference*Math.min(1,dt*12);
  }
- if(jumping&&!kneeling&&!movementLocked){
-  me.group.position.y+=jumpVelocity*dt;jumpVelocity-=17*dt;
-  if(me.group.position.y<=0){me.group.position.y=0;jumping=false;jumpVelocity=0}
+
+ if(jumping&&!kneeling&&!beingPetted&&!petting&&!pettingApproach){
+  me.group.position.y+=jumpVelocity*dt;
+  jumpVelocity-=17*dt;
+
+  if(me.group.position.y<=0){
+   me.group.position.y=0;
+   jumping=false;
+   jumpVelocity=0;
+  }
  }
- if((kneeling||movementLocked)&&jumping){jumping=false;jumpVelocity=0;me.group.position.y=0}
- if((beingPetted||petting)&&remote)faceCharacter(me,remote,dt,12);
+
+ if((kneeling||movementLocked)&&jumping){
+  jumping=false;
+  jumpVelocity=0;
+  me.group.position.y=0;
+ }
+
+ if((beingPetted||petting)&&remote){
+  faceCharacter(me,remote,dt,12);
+ }
+
  me.moving=moving&&!movementLocked;
- updatePose(me,dt,me.moving,running&&!movementLocked,kneeling||petting,petting);
+
+ updatePose(
+  me,dt,me.moving,running&&!movementLocked,
+  kneeling||petting,petting
+ );
 }
+
 function updateRemote(dt){
  if(!remote)return;
- remote.group.position.x=THREE.MathUtils.lerp(remote.group.position.x,remoteTarget.x,Math.min(1,dt*8));
- remote.group.position.z=THREE.MathUtils.lerp(remote.group.position.z,remoteTarget.z,Math.min(1,dt*8));
+
+ remote.group.position.x=THREE.MathUtils.lerp(
+  remote.group.position.x,remoteTarget.x,Math.min(1,dt*8)
+ );
+
+ remote.group.position.z=THREE.MathUtils.lerp(
+  remote.group.position.z,remoteTarget.z,Math.min(1,dt*8)
+ );
+
  const remoteIsInitiator=!!remoteTarget.petting;
  const remoteFacesMe=remoteIsInitiator||petting;
- if(remoteFacesMe&&me)faceCharacter(remote,me,dt,10);
- else{
+
+ if(remoteFacesMe&&me){
+  faceCharacter(remote,me,dt,10);
+ }else{
   let d=remoteTarget.yaw-remote.group.rotation.y;
   d=Math.atan2(Math.sin(d),Math.cos(d));
   remote.group.rotation.y+=d*Math.min(1,dt*8);
  }
+
  const remoteKneeling=remoteTarget.kneeling||remoteIsInitiator;
- updatePose(remote,dt,remoteIsInitiator?false:remoteTarget.moving,
-  remoteIsInitiator?false:remoteTarget.running,remoteKneeling,remoteIsInitiator);
+
+ updatePose(
+  remote,dt,
+  remoteIsInitiator?false:remoteTarget.moving,
+  remoteIsInitiator?false:remoteTarget.running,
+  remoteKneeling,
+  remoteIsInitiator
+ );
 }
 
-/* КАМЕРА */
-const target=new THREE.Vector3(),desired=new THREE.Vector3();
+const target=new THREE.Vector3();
+const desired=new THREE.Vector3();
+
 function updateCamera(dt){
  if(!me)return;
- target.set(me.group.position.x,me.group.position.y+1.45-(me.kneelBlend||0)*.25,me.group.position.z);
- const h=Math.cos(cameraPitch)*8;
+
+ // Камера підлаштована під зріст персонажів 4.2.
+ target.set(
+  me.group.position.x,
+  me.group.position.y+2.9-(me.kneelBlend||0)*.42,
+  me.group.position.z
+ );
+
+ const cameraDistance=13.5;
+ const h=Math.cos(cameraPitch)*cameraDistance;
+
  desired.set(
   target.x-Math.sin(cameraYaw)*h,
-  target.y+Math.sin(cameraPitch)*8,
+  target.y+Math.sin(cameraPitch)*cameraDistance,
   target.z-Math.cos(cameraYaw)*h
  );
+
  camera.position.lerp(desired,1-Math.exp(-dt*9));
  camera.lookAt(target);
 }
+
 function updateSnow(dt){
- if(!snowPoints)return;
- const p=snowPoints.geometry.attributes.position.array;
- for(let i=0;i<p.length;i+=3){
-  p[i+1]-=dt*3;
-  p[i]+=Math.sin(performance.now()*.0005+i)*dt*.2;
-  p[i+2]+=.15*dt;
-  if(p[i+1]<0){p[i+1]=45;p[i]=me?me.group.position.x+(Math.random()-.5)*150:(Math.random()-.5)*180}
+ if(snowPoints){
+  const p=snowPoints.geometry.attributes.position.array;
+
+  for(let i=0;i<p.length;i+=3){
+   p[i+1]-=dt*1.35;
+   p[i]+=Math.sin(performance.now()*.0005+i)*dt*.10;
+   p[i+2]+=.08*dt;
+
+   if(p[i+1]<1){
+    p[i+1]=25+Math.random()*4;
+    p[i]=me
+     ?me.group.position.x+(Math.random()-.5)*90
+     :(Math.random()-.5)*90;
+   }
+  }
+
+  snowPoints.geometry.attributes.position.needsUpdate=true;
  }
- snowPoints.geometry.attributes.position.needsUpdate=true;
 
  if(windParticles){
   const a=windParticles.geometry.attributes.position.array;
+
   for(let i=0;i<a.length;i+=3){
-   a[i]+=.8*dt;a[i+2]+=.35*dt;
-   if(a[i]>80)a[i]=-80;
-   if(a[i+2]>80)a[i+2]=-80;
+   a[i]+=.35*dt;
+   a[i+2]+=.16*dt;
+
+   if(a[i]>55)a[i]=-55;
+   if(a[i+2]>55)a[i+2]=-55;
   }
+
   windParticles.geometry.attributes.position.needsUpdate=true;
  }
 }
 
-/* КНОПКА ПЕСТИТИ */
 function updatePetButton(){
  const button=$('pet');
- if(!started||!me||!remote||!me.loaded||!remote.loaded){button.style.display='none';return}
+
+ if(!started||!me||!remote||!me.loaded||!remote.loaded){
+  button.style.display='none';
+  return;
+ }
+
  button.style.display='block';
- button.textContent=pettingApproach?'СКАСУВАТИ':petting?'ЗАВЕРШИТИ':'ПЕСТИТИ ❤️';
+ button.textContent=pettingApproach
+  ?'СКАСУВАТИ'
+  :petting
+   ?'ЗАВЕРШИТИ'
+   :'ПЕСТИТИ ❤️';
 }
+
 function togglePetting(){
  if(!me||!remote)return;
+
  if(petting||pettingApproach){
   const wasPetting=petting;
-  petting=false;pettingApproach=false;
-  remoteTarget.petting=false;remoteTarget.kneeling=false;beingPetted=false;
-  me.moving=false;running=false;
-  say(wasPetting?'Дія завершена ❤️':'Підхід скасовано');return;
+
+  petting=false;
+  pettingApproach=false;
+  remoteTarget.petting=false;
+  remoteTarget.kneeling=false;
+  beingPetted=false;
+  me.moving=false;
+  running=false;
+
+  say(wasPetting?'Дія завершена ❤️':'Підхід скасовано');
+  return;
  }
- if(!me.loaded||!remote.loaded){say('Зачекай, персонажі ще завантажуються');return}
- running=false;kneeling=false;jumping=false;jumpVelocity=0;me.group.position.y=0;
- joyX=0;joyY=0;$('joyKnob').style.transform='translate(0px,0px)';
- petting=false;beingPetted=false;pettingApproach=true;remoteTarget.petting=false;
+
+ if(!me.loaded||!remote.loaded){
+  say('Зачекай, персонажі ще завантажуються');
+  return;
+ }
+
+ running=false;
+ kneeling=false;
+ jumping=false;
+ jumpVelocity=0;
+ me.group.position.y=0;
+ joyX=0;
+ joyY=0;
+
+ $('joyKnob').style.transform='translate(0px,0px)';
+
+ petting=false;
+ beingPetted=false;
+ pettingApproach=true;
+ remoteTarget.petting=false;
+
  say('Підходжу ближче ❤️');
 }
 
-/* ІГРОВИЙ ЦИКЛ */
 function animate(){
  requestAnimationFrame(animate);
+
  if(!started)return;
+
  const dt=Math.min(clock.getDelta(),.04);
+
  clockTime.value+=dt;
- updatePlayer(dt);updateRemote(dt);updateCamera(dt);updateSnow(dt);updatePetButton();
+
+ updatePlayer(dt);
+ updateRemote(dt);
+ updateCamera(dt);
+ updateSnow(dt);
+ updatePetButton();
 
  if(connection?.open&&me&&performance.now()-lastSend>60){
   connection.send({
-   x:me.group.position.x,z:me.group.position.z,yaw:me.group.rotation.y,
+   x:me.group.position.x,
+   z:me.group.position.z,
+   yaw:me.group.rotation.y,
    moving:me.moving,
    running:pettingApproach||petting||beingPetted?false:running,
    kneeling:pettingApproach||petting||beingPetted?false:kneeling,
    petting:!!petting
   });
+
   lastSend=performance.now();
  }
+
  renderer.render(scene,camera);
 }
+
 function startGame(){
  if(started)return;
- started=true;$('center').style.display='none';
- createWorld();setRole(true);connectEvents();updateCamera(.1);animate();
+
+ started=true;
+ $('center').style.display='none';
+
+ createWorld();
+ setRole(true);
+ connectEvents();
+ updateCamera(.1);
+ animate();
 }
 
-/* КЕРУВАННЯ */
 function connectEvents(){
- if(eventsConnected)return;eventsConnected=true;
+ if(eventsConnected)return;
+ eventsConnected=true;
+
  window.addEventListener('keydown',e=>{
   if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;
-  const k=e.key.toLowerCase();keys[k]=true;
-  if(k===' '&&!jumping&&!kneeling&&!beingPetted&&!petting&&!pettingApproach){jumping=true;jumpVelocity=7}
-  if(k==='shift'&&!pettingApproach&&!petting&&!beingPetted)running=true;
+
+  const k=e.key.toLowerCase();
+  keys[k]=true;
+
+  if(k===' '&&!jumping&&!kneeling&&!beingPetted&&!petting&&!pettingApproach){
+   jumping=true;
+   jumpVelocity=7;
+  }
+
+  if(k==='shift'&&!pettingApproach&&!petting&&!beingPetted){
+   running=true;
+  }
+
   if(k==='c'&&!pettingApproach&&!petting&&!beingPetted){
-   kneeling=true;jumping=false;jumpVelocity=0;$('kneel').textContent='ВСТАТИ';
+   kneeling=true;
+   jumping=false;
+   jumpVelocity=0;
+   $('kneel').textContent='ВСТАТИ';
   }
  });
+
  window.addEventListener('keyup',e=>{
-  const k=e.key.toLowerCase();keys[k]=false;
+  const k=e.key.toLowerCase();
+  keys[k]=false;
+
   if(k==='shift')running=false;
-  if(k==='c'){kneeling=false;$('kneel').textContent='НА КОЛІНА'}
+
+  if(k==='c'){
+   kneeling=false;
+   $('kneel').textContent='НА КОЛІНА';
+  }
  });
 
- const area=$('joyArea'),knob=$('joyKnob');
+ const area=$('joyArea');
+ const knob=$('joyKnob');
+
  function moveJoy(e){
   const rect=area.getBoundingClientRect();
-  const centerX=rect.left+rect.width/2,centerY=rect.top+rect.height/2;
-  let dx=e.clientX-centerX,dy=e.clientY-centerY;
-  const max=rect.width*.34,distance=Math.hypot(dx,dy);
-  if(distance>max){dx=dx/distance*max;dy=dy/distance*max}
-  let nx=dx/max,ny=dy/max;
-  const magnitude=Math.hypot(nx,ny),deadZone=.10;
-  if(magnitude<deadZone){nx=0;ny=0}
-  else{const adjusted=(magnitude-deadZone)/(1-deadZone);nx=nx/magnitude*adjusted;ny=ny/magnitude*adjusted}
+
+  const centerX=rect.left+rect.width/2;
+  const centerY=rect.top+rect.height/2;
+
+  let dx=e.clientX-centerX;
+  let dy=e.clientY-centerY;
+
+  const max=rect.width*.34;
+  const distance=Math.hypot(dx,dy);
+
+  if(distance>max){
+   dx=dx/distance*max;
+   dy=dy/distance*max;
+  }
+
+  let nx=dx/max;
+  let ny=dy/max;
+
+  const magnitude=Math.hypot(nx,ny);
+  const deadZone=.10;
+
+  if(magnitude<deadZone){
+   nx=0;
+   ny=0;
+  }else{
+   const adjusted=(magnitude-deadZone)/(1-deadZone);
+   nx=nx/magnitude*adjusted;
+   ny=ny/magnitude*adjusted;
+  }
+
   joyX=THREE.MathUtils.clamp(nx,-1,1);
   joyY=THREE.MathUtils.clamp(ny,-1,1);
+
   knob.style.transform=`translate(${dx}px,${dy}px)`;
  }
- function resetJoy(){joyX=0;joyY=0;joyPointer=null;knob.style.transform='translate(0px,0px)'}
+
+ function resetJoy(){
+  joyX=0;
+  joyY=0;
+  joyPointer=null;
+  knob.style.transform='translate(0px,0px)';
+ }
+
  area.addEventListener('pointerdown',e=>{
-  e.preventDefault();e.stopPropagation();if(joyPointer!==null)return;
-  joyPointer=e.pointerId;area.setPointerCapture(e.pointerId);moveJoy(e);
+  e.preventDefault();
+  e.stopPropagation();
+
+  if(joyPointer!==null)return;
+
+  joyPointer=e.pointerId;
+  area.setPointerCapture(e.pointerId);
+  moveJoy(e);
  });
- area.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer){e.preventDefault();moveJoy(e)}});
- area.addEventListener('pointerup',e=>{if(e.pointerId===joyPointer)resetJoy()});
- area.addEventListener('pointercancel',e=>{if(e.pointerId===joyPointer)resetJoy()});
- area.addEventListener('lostpointercapture',e=>{if(e.pointerId===joyPointer)resetJoy()});
+
+ area.addEventListener('pointermove',e=>{
+  if(e.pointerId===joyPointer){
+   e.preventDefault();
+   moveJoy(e);
+  }
+ });
+
+ area.addEventListener('pointerup',e=>{
+  if(e.pointerId===joyPointer)resetJoy();
+ });
+
+ area.addEventListener('pointercancel',e=>{
+  if(e.pointerId===joyPointer)resetJoy();
+ });
+
+ area.addEventListener('lostpointercapture',e=>{
+  if(e.pointerId===joyPointer)resetJoy();
+ });
 
  const canvas=renderer.domElement;
+
  canvas.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse'&&e.button!==0)return;
   if(cameraPointer!==null)return;
-  cameraPointer=e.pointerId;lastPointerX=e.clientX;lastPointerY=e.clientY;
+
+  cameraPointer=e.pointerId;
+  lastPointerX=e.clientX;
+  lastPointerY=e.clientY;
+
   canvas.setPointerCapture(e.pointerId);
  });
+
  canvas.addEventListener('pointermove',e=>{
   if(e.pointerId!==cameraPointer)return;
-  const dx=e.clientX-lastPointerX,dy=e.clientY-lastPointerY;
-  lastPointerX=e.clientX;lastPointerY=e.clientY;
+
+  const dx=e.clientX-lastPointerX;
+  const dy=e.clientY-lastPointerY;
+
+  lastPointerX=e.clientX;
+  lastPointerY=e.clientY;
+
   cameraYaw-=dx*.008;
   cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.006,-.25,.85);
  });
- const stopCam=e=>{if(e.pointerId===cameraPointer)cameraPointer=null};
+
+ const stopCam=e=>{
+  if(e.pointerId===cameraPointer)cameraPointer=null;
+ };
+
  canvas.addEventListener('pointerup',stopCam);
  canvas.addEventListener('pointercancel',stopCam);
  canvas.addEventListener('lostpointercapture',stopCam);
 
  $('jump').addEventListener('pointerdown',e=>{
-  e.preventDefault();e.stopPropagation();
-  if(!jumping&&!kneeling&&!beingPetted&&!petting&&!pettingApproach){jumping=true;jumpVelocity=7}
+  e.preventDefault();
+  e.stopPropagation();
+
+  if(!jumping&&!kneeling&&!beingPetted&&!petting&&!pettingApproach){
+   jumping=true;
+   jumpVelocity=7;
+  }
  });
+
  $('run').addEventListener('pointerdown',e=>{
-  e.preventDefault();e.stopPropagation();
+  e.preventDefault();
+  e.stopPropagation();
+
   if(!pettingApproach&&!petting&&!beingPetted)running=true;
  });
- ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>$('run').addEventListener(ev,()=>running=false));
+
+ ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>{
+  $('run').addEventListener(ev,()=>running=false);
+ });
 
  $('kneel').addEventListener('pointerdown',e=>{
-  e.preventDefault();e.stopPropagation();
+  e.preventDefault();
+  e.stopPropagation();
+
   if(pettingApproach||petting||beingPetted)return;
+
   kneeling=!kneeling;
-  if(kneeling){jumping=false;jumpVelocity=0;me.group.position.y=0}
+
+  if(kneeling){
+   jumping=false;
+   jumpVelocity=0;
+   me.group.position.y=0;
+  }
+
   $('kneel').textContent=kneeling?'ВСТАТИ':'НА КОЛІНА';
  });
- $('pet').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();togglePetting()});
- $('switchCharacter').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();switchTestCharacter()});
- $('action').addEventListener('click',e=>{e.stopPropagation();say('Тут на тебе чекає сюрприз ❤️')});
+
+ $('pet').addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  e.stopPropagation();
+  togglePetting();
+ });
+
+ $('switchCharacter').addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  e.stopPropagation();
+  switchTestCharacter();
+ });
+
+ $('action').addEventListener('click',e=>{
+  e.stopPropagation();
+  say('Тут на тебе чекає сюрприз ❤️');
+ });
 
  window.addEventListener('resize',()=>{
   if(!camera||!renderer)return;
-  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+
   renderer.setSize(innerWidth,innerHeight);
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
  });
 }
 
-/* МУЛЬТИПЛЕЄР */
 function handleConnection(conn){
  connection=conn;
+
  conn.on('open',()=>{
-  network('Гравці з’єднані ❤️');say('Ви тепер разом у грі!');
+  network('Гравці з’єднані ❤️');
+  say('Ви тепер разом у грі!');
   $('switchCharacter').style.display='none';
  });
+
  conn.on('data',d=>{
   if(!d||typeof d.x!=='number'||typeof d.z!=='number')return;
-  remoteTarget.x=d.x;remoteTarget.z=d.z;
+
+  remoteTarget.x=d.x;
+  remoteTarget.z=d.z;
   remoteTarget.yaw=Number(d.yaw)||0;
-  remoteTarget.moving=!!d.moving;remoteTarget.running=!!d.running;
-  remoteTarget.kneeling=!!d.kneeling;remoteTarget.petting=!!d.petting;
+  remoteTarget.moving=!!d.moving;
+  remoteTarget.running=!!d.running;
+  remoteTarget.kneeling=!!d.kneeling;
+  remoteTarget.petting=!!d.petting;
+
   beingPetted=!!d.petting;
  });
+
  conn.on('close',()=>{
-  connection=null;beingPetted=false;petting=false;pettingApproach=false;
-  remoteTarget.petting=false;network('З’єднання завершено');say('Гравець відключився');
+  connection=null;
+  beingPetted=false;
+  petting=false;
+  pettingApproach=false;
+  remoteTarget.petting=false;
+
+  network('З’єднання завершено');
+  say('Гравець відключився');
  });
+
  conn.on('error',()=>network('Помилка з’єднання'));
 }
+
 function setupMultiplayer(){
  $('createRoom').addEventListener('click',()=>{
-  if(!started)startGame();if(peer)return;
+  if(!started)startGame();
+  if(peer)return;
+
   const room='eternity-'+Math.random().toString(36).slice(2,8);
-  $('roomCode').value=room;peer=new Peer(room);
-  $('switchCharacter').style.display='none';network('Створюємо кімнату...');
-  peer.on('open',id=>{network('Кімната створена: '+id);say('Надішли Лізі код кімнати ❤️')});
-  peer.on('connection',conn=>{if(connection){conn.close();return}handleConnection(conn)});
-  peer.on('error',err=>{network('Помилка з’єднання: '+err.type);say('Не вдалося створити кімнату')});
+
+  $('roomCode').value=room;
+  peer=new Peer(room);
+  $('switchCharacter').style.display='none';
+
+  network('Створюємо кімнату...');
+
+  peer.on('open',id=>{
+   network('Кімната створена: '+id);
+   say('Надішли Лізі код кімнати ❤️');
+  });
+
+  peer.on('connection',conn=>{
+   if(connection){
+    conn.close();
+    return;
+   }
+
+   handleConnection(conn);
+  });
+
+  peer.on('error',err=>{
+   network('Помилка з’єднання: '+err.type);
+   say('Не вдалося створити кімнату');
+  });
  });
+
  $('joinRoom').addEventListener('click',()=>{
   if(!started)startGame();
+
   const room=$('roomCode').value.trim();
-  if(!room){say('Введи код кімнати');return}
+
+  if(!room){
+   say('Введи код кімнати');
+   return;
+  }
+
   if(peer)peer.destroy();
-  peer=new Peer();$('switchCharacter').style.display='none';
+
+  peer=new Peer();
+  $('switchCharacter').style.display='none';
+
   network('Підключення до кімнати...');
+
   peer.on('open',()=>{
    const conn=peer.connect(room,{reliable:true});
-   setRole(false);handleConnection(conn);
+   setRole(false);
+   handleConnection(conn);
   });
-  peer.on('error',err=>{network('Помилка: '+err.type);say('Не вдалося підключитися')});
+
+  peer.on('error',err=>{
+   network('Помилка: '+err.type);
+   say('Не вдалося підключитися');
+  });
  });
 }
+
 $('start').addEventListener('click',startGame);
 setupMultiplayer();
+
 </script>
 </body>
 </html>
