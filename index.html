@@ -5,46 +5,229 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#07111d">
 <title>НАША МАЛЕНЬКА ВІЧНІСТЬ ❤️</title>
+
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111d;color:white;font-family:Arial,sans-serif;touch-action:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;touch-action:none}
+html,body{
+ margin:0;width:100%;height:100%;overflow:hidden;
+ background:#07111d;color:white;font-family:Arial,sans-serif;
+ touch-action:none
+}
+canvas{
+ position:fixed;inset:0;width:100%;height:100%;
+ z-index:0;touch-action:none
+}
 #ui{position:fixed;inset:0;pointer-events:none;z-index:2}
-.panel{pointer-events:auto;background:#071522cc;border:1px solid #ffffff30;border-radius:14px;padding:12px;backdrop-filter:blur(8px)}
-#top{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.panel{
+ pointer-events:auto;background:#071522cc;
+ border:1px solid #ffffff30;border-radius:14px;
+ padding:12px;backdrop-filter:blur(8px)
+}
+#top{
+ position:absolute;top:10px;left:10px;right:10px;
+ display:flex;justify-content:space-between;
+ align-items:flex-start;gap:8px
+}
 #title{font-size:14px;font-weight:bold;color:#ffb8d2}
 #network{font-size:11px;color:#b8d5e8;margin-top:5px}
 #roomPanel{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
-input{width:95px;min-width:0;background:#ffffff18;color:white;border:1px solid #ffffff44;border-radius:8px;padding:8px;font-size:12px}
-button{border:0;border-radius:9px;padding:9px 11px;color:white;background:#b73570;font-weight:bold;font-size:11px;touch-action:none}
-#controls{position:absolute;left:15px;right:15px;bottom:18px;display:flex;justify-content:space-between;align-items:flex-end}
-#joyArea{width:145px;height:145px;position:relative;pointer-events:auto;touch-action:none}
-#joyBase{position:absolute;inset:0;border-radius:50%;background:#ffffff18;border:2px solid #ffffff55}
-#joyKnob{position:absolute;width:58px;height:58px;left:43px;top:43px;border-radius:50%;background:#ffffff70;border:2px solid white;box-shadow:0 0 15px #ffffff40;pointer-events:none;will-change:transform}
-#buttons{display:grid;grid-template-columns:repeat(2,65px);gap:9px;pointer-events:auto}
-.action{width:65px;height:55px;border-radius:14px;background:#172e48dd;border:1px solid #ffffff55;font-size:11px}
-#pet{grid-column:1/3;width:139px;background:#b73570;border:1px solid #ffb8d2;box-shadow:0 0 18px #b7357066}
-#switchCharacter{grid-column:1/3;width:139px;background:#315b78;border:1px solid #a9d8ef}
-#message{position:absolute;top:75px;left:50%;transform:translateX(-50%);background:#071522cc;border-radius:20px;padding:8px 15px;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .2s}
-#hint{position:absolute;bottom:175px;right:14px;font-size:10px;color:#ffffffa0;text-align:right}
-#center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#07111dee;pointer-events:auto}
-#startBox{width:min(330px,90vw);text-align:center;padding:25px;border-radius:20px;background:#14283c;border:1px solid #ffffff30}
+input{
+ width:95px;min-width:0;background:#ffffff18;color:white;
+ border:1px solid #ffffff44;border-radius:8px;
+ padding:8px;font-size:12px
+}
+button{
+ border:0;border-radius:9px;padding:9px 11px;color:white;
+ background:#b73570;font-weight:bold;font-size:11px;
+ touch-action:none
+}
+#controls{
+ position:absolute;left:15px;right:15px;bottom:18px;
+ display:flex;justify-content:space-between;align-items:flex-end
+}
+#joyArea{
+ width:145px;height:145px;position:relative;
+ pointer-events:auto;touch-action:none
+}
+#joyBase{
+ position:absolute;inset:0;border-radius:50%;
+ background:#ffffff18;border:2px solid #ffffff55
+}
+#joyKnob{
+ position:absolute;width:58px;height:58px;left:43px;top:43px;
+ border-radius:50%;background:#ffffff70;border:2px solid white;
+ box-shadow:0 0 15px #ffffff40;pointer-events:none;
+ will-change:transform
+}
+#buttons{
+ display:grid;grid-template-columns:repeat(2,65px);
+ gap:9px;pointer-events:auto
+}
+.action{
+ width:65px;height:55px;border-radius:14px;
+ background:#172e48dd;border:1px solid #ffffff55;font-size:11px
+}
+#pet{
+ grid-column:1/3;width:139px;background:#b73570;
+ border:1px solid #ffb8d2;box-shadow:0 0 18px #b7357066
+}
+#switchCharacter{
+ grid-column:1/3;width:139px;background:#315b78;
+ border:1px solid #a9d8ef
+}
+#cameraMode{
+ position:absolute;top:92px;right:14px;width:112px;height:43px;
+ background:#315b78ee;border:1px solid #a9d8ef;
+ border-radius:11px;font-size:11px;pointer-events:auto;
+ box-shadow:0 3px 12px #0005;z-index:5
+}
+#worldInteraction{
+ position:absolute;left:50%;bottom:24px;transform:translateX(-50%);
+ display:none;pointer-events:auto;background:#a94373;
+ border:1px solid #ffcee1;padding:12px 16px;box-shadow:0 4px 18px #0008;
+ z-index:6
+}
+#videoModal{
+ display:none;position:fixed;inset:0;z-index:35;pointer-events:auto;
+ align-items:center;justify-content:center;padding:14px;
+ background:#030914ed
+}
+#videoBox{
+ width:min(720px,94vw);max-height:94vh;overflow:auto;padding:16px;
+ border:1px solid #ffffff44;border-radius:18px;background:#10243a;
+ text-align:center;touch-action:pan-y
+}
+#videoBox h2{margin:0 0 8px;font-size:18px;color:#ffb8d2}
+#videoBox p{font-size:12px;line-height:1.4;color:#d4e1ed;margin:8px 0}
+#videoPlayer{width:100%;max-height:55vh;background:#000;border-radius:9px}
+#videoList{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+#videoUrl{width:min(400px,65%);touch-action:auto}
+#videoBox button{margin:3px}
+#message{
+ position:absolute;top:75px;left:50%;transform:translateX(-50%);
+ background:#071522cc;border-radius:20px;padding:8px 15px;
+ font-size:12px;white-space:nowrap;opacity:0;transition:opacity .2s
+}
+#hint{
+ position:absolute;bottom:175px;right:14px;
+ font-size:10px;color:#ffffffa0;text-align:right
+}
+#center{
+ position:absolute;inset:0;display:flex;align-items:center;
+ justify-content:center;background:#07111dee;pointer-events:auto
+}
+#startBox{
+ width:min(330px,90vw);text-align:center;padding:25px;
+ border-radius:20px;background:#14283c;border:1px solid #ffffff30
+}
 #startBox h2{color:#ffb8d2}
 #startBox p{font-size:13px;line-height:1.5;color:#d4e1ed}
 #startBox button{margin-top:12px;padding:13px 25px;font-size:14px}
+
+/* Пригода та листівки */
+#adventureHUD{
+ position:absolute;top:145px;left:12px;max-width:210px;
+ padding:10px 13px;border-radius:13px;
+ background:#10243ad9;border:1px solid #ffb8d255;
+ color:#ffe5ef;font-size:11px;line-height:1.5;
+ display:none;pointer-events:none;
+ box-shadow:0 5px 20px #0004
+}
+#adventureHUD b{color:#ffb8d2;font-size:12px}
+#adventureModal{
+ position:fixed;inset:0;z-index:30;
+ display:none;align-items:center;justify-content:center;
+ padding:18px;background:#030914d9;
+ pointer-events:auto;backdrop-filter:blur(9px)
+}
+#letterCard{
+ position:relative;width:min(430px,94vw);max-height:88vh;
+ overflow:auto;padding:27px 23px 22px;text-align:center;
+ border-radius:22px;
+ background:linear-gradient(145deg,#fff0f4,#f5dce7 55%,#e9d4e4);
+ color:#54394c;border:1px solid #fff;
+ box-shadow:0 15px 60px #0009
+}
+#letterCard:before{
+ content:"";position:absolute;inset:8px;
+ border:1px solid #c78ca8;border-radius:16px;
+ pointer-events:none
+}
+#letterIcon{font-size:39px;margin-bottom:8px}
+#letterTitle{
+ font-family:Georgia,serif;font-size:23px;
+ color:#9d416e;margin:5px 0 13px
+}
+#letterText{
+ position:relative;font-family:Georgia,serif;
+ font-size:16px;line-height:1.7;white-space:pre-line;
+ color:#594354;margin:12px 4px 18px
+}
+#letterProgress{font-size:11px;color:#a36c88;margin-bottom:15px}
+#letterActions{
+ display:flex;flex-wrap:wrap;justify-content:center;gap:8px;
+ position:relative
+}
+.letterButton{
+ min-width:115px;padding:12px 16px;
+ background:#a94373;color:white;border-radius:12px;
+ font-size:12px
+}
+.letterButton.secondary{background:#806b86}
+#letterClose{
+ position:absolute;right:15px;top:13px;
+ width:32px;height:32px;border-radius:50%;
+ background:#d9b6c9;color:#68445b;font-size:17px
+}
+#adventureHUD .small{opacity:.8;font-size:10px}
+#rotateNotice{
+ display:none;position:fixed;inset:0;z-index:40;
+ background:#07111d;color:white;
+ align-items:center;justify-content:center;
+ text-align:center;padding:30px;
+ font-size:17px;line-height:1.6
+}
+#rotateNotice span{font-size:42px;display:block;margin-bottom:15px}
+@media(orientation:portrait){
+ #rotateNotice{display:flex}
+}
 @media(max-width:600px){
  #top{align-items:flex-start}
  #roomPanel{max-width:190px;justify-content:flex-end}
  #roomPanel input{width:75px}
  #joyArea{width:130px;height:130px}
  #joyKnob{left:36px;top:36px}
+ #adventureHUD{top:145px;max-width:175px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ #top{top:5px}
+ .panel{padding:8px}
+ #controls{bottom:8px}
+ #joyArea{width:112px;height:112px}
+ #joyKnob{width:48px;height:48px;left:30px;top:30px}
+ #buttons{grid-template-columns:repeat(2,58px);gap:5px}
+ .action{width:58px;height:43px;font-size:10px}
+ #pet,#switchCharacter{width:121px}
+ #hint{bottom:130px}
+ #cameraMode{top:72px}
+ #adventureHUD{top:120px}
 }
 </style>
+
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
 </script>
 </head>
+
 <body>
+
+<div id="rotateNotice">
+ <div>
+  <span>📱 ↻</span>
+  Поверни телефон горизонтально,<br>
+  щоб грати в «НАША МАЛЕНЬКА ВІЧНІСТЬ» ❤️
+ </div>
+</div>
 
 <div id="ui">
  <div id="top">
@@ -59,10 +242,22 @@ button{border:0;border-radius:9px;padding:9px 11px;color:white;background:#b7357
   </div>
  </div>
 
+ <button id="cameraMode" style="display:none">3-ТЄ ЛИЦЕ</button>
+ <button id="worldInteraction" type="button"></button>
  <div id="message"></div>
 
+ <div id="adventureHUD">
+  <b>❄️ П'ЯТЬ ЛИСТІВ</b>
+  <div id="questStatus">Знайди перший лист</div>
+  <div class="small" id="questHint">Шукай сяйво неподалік</div>
+  <div class="small" id="questRiddle" style="margin-top:5px;color:#ffd8e8">Підказка з’явиться тут</div>
+ </div>
+
  <div id="controls">
-  <div id="joyArea"><div id="joyBase"></div><div id="joyKnob"></div></div>
+  <div id="joyArea">
+   <div id="joyBase"></div>
+   <div id="joyKnob"></div>
+  </div>
   <div id="buttons">
    <button class="action" id="jump">СТРИБОК</button>
    <button class="action" id="run">БІГ</button>
@@ -78,9 +273,33 @@ button{border:0;border-radius:9px;padding:9px 11px;color:white;background:#b7357
  <div id="center">
   <div id="startBox">
    <h2>НАША МАЛЕНЬКА ВІЧНІСТЬ ❤️</h2>
-   <p>Зимова пригода для двох.<br>Досліджуйте світ разом.</p>
+   <p>Зимова пригода для двох.<br>Досліджуйте світ разом і знаходьте таємні листівки.</p>
    <button id="start">ПОЧАТИ ГРУ</button>
   </div>
+ </div>
+</div>
+
+<div id="videoModal" role="dialog" aria-modal="true" aria-labelledby="videoTitle">
+ <div id="videoBox">
+  <h2 id="videoTitle">🎬 Наш зимовий кінотеатр</h2>
+  <video id="videoPlayer" controls playsinline preload="metadata"></video>
+  <div id="videoList"></div>
+  <p>Обери відео зі списку або встав пряме посилання на відеофайл.</p>
+  <input id="videoUrl" type="url" placeholder="https://…/video.mp4" aria-label="Посилання на відео">
+  <button id="loadVideo" type="button">ВІДКРИТИ</button>
+  <button id="closeVideo" type="button">ЗАКРИТИ</button>
+  <p id="videoStatus" aria-live="polite"></p>
+ </div>
+</div>
+
+<div id="adventureModal">
+ <div id="letterCard">
+  <button id="letterClose">×</button>
+  <div id="letterIcon">💌</div>
+  <div id="letterTitle">Лист для тебе</div>
+  <div id="letterProgress"></div>
+  <div id="letterText"></div>
+  <div id="letterActions"></div>
  </div>
 </div>
 
@@ -99,17 +318,37 @@ const MODEL_URLS={
 
 const VILLAGE_MODEL_URL='https://dobipidor-code.github.io/nasha-malenka-vichnist/model.glb';
 
+// Додай сюди прямі посилання на відеофайли з GitHub Pages або raw.githubusercontent.com.
+// Приклад: {title:'Наше відео', url:'https://ім’я.github.io/репозиторій/video.mp4'}
+const CINEMA_VIDEOS=[
+ // {title:'Наше відео', url:'https://example.com/video.mp4'}
+];
+
+const cinemaLocation={x:-3,z:-37};
+const decoratingTreeLocation={x:12,z:-35};
+const TREE_ORNAMENTS=12;
+let treeOrnaments=[],treeStar=null,treeDecorations=0;
+let decorating=false,decorationTime=0,remoteDecorating=false;
+let videoModalOpen=false;
+
 let scene,camera,renderer,clock,me,remote;
 let peer=null,connection=null,started=false,eventsConnected=false;
 let isMalePlayer=true;
 let villageModel=null;
+let firstPerson=true;
+
+let houseZones=[];
+let benchZones=[];
+const playerRadius=.42;
 
 let remoteTarget={
  x:5,z:5,yaw:0,moving:false,running:false,
  kneeling:false,petting:false
 };
 
-let cameraYaw=0,cameraPitch=.22;
+let cameraYaw=0;
+let cameraPitch=-.13;
+
 let joyX=0,joyY=0,joyPointer=null,cameraPointer=null;
 let lastPointerX=0,lastPointerY=0;
 let running=false,kneeling=false,jumping=false,jumpVelocity=0;
@@ -119,6 +358,56 @@ const keys={};
 
 let snowPoints,windParticles,sunLight;
 const clockTime={value:0};
+
+/* НОВЕ: декорації, освітлення та пригода */
+let houseDecorations=[];
+let adventureMarkers=[];
+let adventureStage=0;
+let adventureModalOpen=false;
+let adventureReady=false;
+let adventureObjects=[];
+let fireplaceLights=[];
+let decorativeLights=[];
+let adventurePositions=[];
+
+const adventureLetters=[
+ {
+  icon:'💌',title:'Перший лист: Початок',
+  text:'Якщо ти читаєш цей лист, значить наша маленька пригода вже почалася.\n\nКолись це місце було звичайним зимовим селом. Але одного дня тут з’явилася магія. Вона виникає там, де двоє людей знаходять одне одного.\n\nКажуть, перший секрет захований там, де найзатишніше навіть у найхолоднішу ніч.',
+  hint:'Знайди будиночок із теплим світлом.',
+  clue:'Де в морозну ніч народжується затишок? Шукай біля дверей теплого будинку, а потім зазирни всередину.',
+  reward:'Ти знайшов перший спогад ❤️'
+ },
+ {
+  icon:'🕯️',title:'Другий лист: Тепло',
+  text:'За вікном падає сніг, а всередині потріскує камін.\n\nМожна мати величезний будинок, красиві речі й цілий світ навколо. Але справжній затишок з’являється не через стіни.\n\nВін з’являється тоді, коли поруч є людина, з якою навіть мовчати приємно.\n\nНаступна підказка чекає там, де починається наша зимова дорога.',
+  hint:'Прогуляйся стежкою біля будинку.',
+  clue:'Я веду крізь сніг, але не маю ніг. Шукай маленьке сяйво там, де стежка залишає будинок позаду.',
+  reward:'Знайдено другий спогад 🕯️'
+ },
+ {
+  icon:'⭐',title:'Третій лист: Загадка',
+  text:'У цього світу є одна загадка.\n\nЩо стає більшим, коли ним діляться? Що не можна купити, але можна подарувати? Що зігріває навіть тоді, коли навколо мороз?\n\nОбери відповідь. Не поспішай. Тут важливе не швидке проходження, а те, що ти відчуваєш.',
+  hint:'Знайди сяючу зірку біля озера.',
+  clue:'Що стає теплішим, коли ним діляться, і не зникає, коли його дарують? Шукай зірку біля води.',
+  reward:'Ти розгадав загадку нашої історії ⭐',
+  riddle:true
+ },
+ {
+  icon:'🎁',title:'Четвертий лист: Подарунок',
+  text:'Ти майже дістався до кінця.\n\nУ цьому маленькому світі захований подарунок. Він не має ціни, не лежить у коробці з бантом і не потребує жодної нагоди.\n\nЦе нагадування про те, що найкращі моменти часто народжуються зовсім несподівано.\n\nЗнайди святкове місце біля озера. Там на тебе чекає дещо особливе.',
+  hint:'Шукай святкову ялинку біля озера.',
+  clue:'Я зелена навіть узимку, а на моїх гілках живуть вогники. Під моєю зіркою сховався наступний лист.',
+  reward:'Подарунок знайдено! 🎁'
+ },
+ {
+  icon:'❤️',title:'П’ятий лист: Наша вічність',
+  text:'Ти пройшов усю дорогу й зібрав усі листи.\n\nАле ця історія не закінчується тут.\n\nЯ хочу, щоб у нас було багато таких днів: трохи пригод, багато сміху, теплі обійми, спільні мрії й навіть маленькі дурниці, з яких потім народжуються найкращі спогади.\n\nІ якщо колись світ здаватиметься холодним, згадай це місце. Тут завжди буде наша маленька вічність.\n\nКожна пригода прекрасніша, коли ми проходимо її разом. ❤️',
+  hint:'Історію завершено. Але ваша пригода триває.',
+  clue:'Останній лист чекає там, де сніг зустрічається з тихою водою. Знайди місце, звідки видно зимове озеро.',
+  reward:'Ви відкрили фінальну листівку ❤️'
+ }
+];
 
 function say(t){
  const e=$('message');
@@ -192,6 +481,7 @@ function createWorld(){
  createLake();
  createTrees();
  createVillage();
+ createWinterCinema();
  createPath();
  createSnow();
  createAtmosphere();
@@ -256,9 +546,7 @@ function createTerrain(){
  geo.computeVertexNormals();
 
  const groundMat=new THREE.MeshStandardMaterial({
-  color:0x777f7c,
-  roughness:1,
-  metalness:0
+  color:0x777f7c,roughness:1,metalness:0
  });
 
  const ground=new THREE.Mesh(geo,groundMat);
@@ -271,13 +559,9 @@ function createLake(){
  const ice=new THREE.Mesh(
   new THREE.CircleGeometry(29,96),
   new THREE.MeshPhysicalMaterial({
-   color:0x8fc8e3,
-   metalness:.3,
-   roughness:.16,
-   clearcoat:1,
-   clearcoatRoughness:.08,
-   transparent:true,
-   opacity:.92
+   color:0x8fc8e3,metalness:.3,roughness:.16,
+      clearcoat:1,clearcoatRoughness:.08,
+   transparent:true,opacity:.92
   })
  );
 
@@ -289,11 +573,8 @@ function createLake(){
  const rim=new THREE.Mesh(
   new THREE.TorusGeometry(29,.35,12,128),
   new THREE.MeshStandardMaterial({
-   color:0xe7f8ff,
-   roughness:.3,
-   metalness:.15,
-   emissive:0x4b9fca,
-   emissiveIntensity:.3
+   color:0xe7f8ff,roughness:.3,metalness:.15,
+   emissive:0x4b9fca,emissiveIntensity:.3
   })
  );
 
@@ -322,8 +603,7 @@ function createTree(x,z,s=1){
 
  [0x183f3b,0x24534b,0x315e54].forEach((c,i)=>{
   const layer=new THREE.Mesh(
-   new THREE.ConeGeometry(2.5-i*.36,4.4,9),
-   mat(c)
+   new THREE.ConeGeometry(2.5-i*.36,4.4,9),mat(c)
   );
 
   layer.position.y=3.4+i*1.55;
@@ -332,8 +612,7 @@ function createTree(x,z,s=1){
   g.add(layer);
 
   const snowCap=new THREE.Mesh(
-   new THREE.ConeGeometry(2.15-i*.34,3.7,9),
-   mat(0xdce8eb)
+   new THREE.ConeGeometry(2.15-i*.34,3.7,9),mat(0xdce8eb)
   );
 
   snowCap.position.y=3.72+i*1.55;
@@ -357,6 +636,618 @@ function createTrees(){
  }
 }
 
+function prepareVillageMaterial(material){
+ if(!material)return;
+
+ const maxAnisotropy=renderer.capabilities.getMaxAnisotropy();
+
+ ['map','emissiveMap'].forEach(key=>{
+  const texture=material[key];
+  if(texture){
+   texture.colorSpace=THREE.SRGBColorSpace;
+   texture.anisotropy=maxAnisotropy;
+   texture.needsUpdate=true;
+  }
+ });
+
+ ['normalMap','roughnessMap','metalnessMap','aoMap','alphaMap','bumpMap','displacementMap'].forEach(key=>{
+  const texture=material[key];
+  if(texture){
+   texture.colorSpace=THREE.NoColorSpace;
+   texture.anisotropy=maxAnisotropy;
+   texture.needsUpdate=true;
+  }
+ });
+
+ material.needsUpdate=true;
+}
+
+function applyDoorOpening(mesh,door){
+ const source=Array.isArray(mesh.material)?mesh.material:[mesh.material];
+
+ const updated=source.map(original=>{
+  const material=original.clone();
+  const previousCompile=material.onBeforeCompile;
+
+  material.onBeforeCompile=(shader,rendererRef)=>{
+   if(previousCompile)previousCompile(shader,rendererRef);
+
+   shader.vertexShader=`varying vec3 vDoorWorldPosition;`+shader.vertexShader;
+
+   shader.vertexShader=shader.vertexShader.replace(
+    '#include <begin_vertex>',
+    `#include <begin_vertex>
+     vDoorWorldPosition=(modelMatrix*vec4(transformed,1.0)).xyz;`
+   );
+
+   shader.fragmentShader=`varying vec3 vDoorWorldPosition;`+shader.fragmentShader;
+
+   shader.fragmentShader=shader.fragmentShader.replace(
+    '#include <clipping_planes_fragment>',
+    `#include <clipping_planes_fragment>
+     if(
+      abs(vDoorWorldPosition.x-${door.x.toFixed(5)})<${(door.width/2).toFixed(5)} &&
+      vDoorWorldPosition.y>${door.bottom.toFixed(5)} &&
+      vDoorWorldPosition.y<${door.top.toFixed(5)} &&
+      vDoorWorldPosition.z>${(door.z-.28).toFixed(5)}
+     ){discard;}`
+   );
+  };
+
+  material.customProgramCacheKey=()=>(
+   'door-opening-'+door.x+'-'+door.z+'-'+door.width+'-'+door.height
+  );
+
+  return material;
+ });
+
+ mesh.material=Array.isArray(mesh.material)?updated:updated[0];
+}
+
+function createDoorFrame(door){
+ const frame=new THREE.Group();
+ const wood=new THREE.MeshStandardMaterial({color:0x69452f,roughness:.82});
+ const dark=new THREE.MeshStandardMaterial({color:0x30241c,roughness:.9});
+
+ const left=new THREE.Mesh(new THREE.BoxGeometry(.16,door.height,.18),wood);
+ left.position.set(door.x-door.width/2,door.bottom+door.height/2,door.z+.12);
+
+ const right=left.clone();
+ right.position.x=door.x+door.width/2;
+
+ const top=new THREE.Mesh(new THREE.BoxGeometry(door.width+.16,.18,.18),wood);
+ top.position.set(door.x,door.top+.09,door.z+.12);
+
+ const threshold=new THREE.Mesh(new THREE.BoxGeometry(door.width,.10,.32),wood);
+ threshold.position.set(door.x,door.bottom+.05,door.z+.12);
+
+ const doorPanel=new THREE.Mesh(
+  new THREE.BoxGeometry(door.width-.2,door.height-.2,.055),dark
+ );
+ doorPanel.position.set(door.x,door.bottom+door.height/2,door.z-.04);
+ doorPanel.visible=false;
+
+ frame.add(left,right,top,threshold,doorPanel);
+ frame.traverse(o=>{
+  if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}
+ });
+ scene.add(frame);
+}
+
+/* ПРОЦЕДУРНІ ТЕКСТУРИ ДЛЯ БУДИНКІВ */
+function makeHouseTexture(kind){
+ const canvas=document.createElement('canvas');
+ canvas.width=canvas.height=256;
+ const ctx=canvas.getContext('2d');
+
+ if(kind==='wood'){
+  ctx.fillStyle='#79543b';ctx.fillRect(0,0,256,256);
+  for(let y=0;y<256;y+=32){
+   ctx.fillStyle=y%64===0?'#9a704f':'#68462f';
+   ctx.fillRect(0,y,256,28);
+   ctx.strokeStyle='#4c3427';ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(0,y+29);ctx.lineTo(256,y+29);ctx.stroke();
+   for(let x=10;x<256;x+=55){
+    ctx.fillStyle='#b18a65';ctx.fillRect(x,y+8,22,2);
+   }
+  }
+ }else if(kind==='plaster'){
+  ctx.fillStyle='#d7c5a8';ctx.fillRect(0,0,256,256);
+  for(let i=0;i<1800;i++){
+   ctx.fillStyle=Math.random()>.5?'#bca98e':'#eee0c6';
+   ctx.globalAlpha=.25;
+   ctx.fillRect(Math.random()*256,Math.random()*256,2+Math.random()*5,2+Math.random()*5);
+  }
+  ctx.globalAlpha=1;
+ }else if(kind==='roof'){
+  ctx.fillStyle='#493b3b';ctx.fillRect(0,0,256,256);
+  for(let y=0;y<256;y+=25){
+   for(let x=0;x<256;x+=32){
+    ctx.fillStyle=(x/32+y/25)%2?'#66504b':'#785b50';
+    ctx.fillRect(x+(y%50?16:0),y,29,21);
+    ctx.strokeStyle='#332b2b';ctx.strokeRect(x+(y%50?16:0),y,29,21);
+   }
+  }
+ }else{
+  ctx.fillStyle='#a6a19a';ctx.fillRect(0,0,256,256);
+  for(let i=0;i<450;i++){
+   ctx.fillStyle=Math.random()>.5?'#d0cbc0':'#777a78';
+   ctx.globalAlpha=.35;
+   ctx.beginPath();
+   ctx.arc(Math.random()*256,Math.random()*256,2+Math.random()*8,0,Math.PI*2);
+   ctx.fill();
+  }
+  ctx.globalAlpha=1;
+ }
+
+ const texture=new THREE.CanvasTexture(canvas);
+ texture.colorSpace=THREE.SRGBColorSpace;
+ texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+ texture.repeat.set(2,2);
+ texture.anisotropy=renderer.capabilities.getMaxAnisotropy();
+ return texture;
+}
+
+const houseTextureSet={
+ wood:null,plaster:null,roof:null,stone:null
+};
+
+function textureHouseMesh(mesh){
+ const name=(mesh.name+' '+(mesh.parent?.name||'')).toLowerCase();
+ let kind='wood';
+
+ if(/roof|shingle|криш|дах|top/.test(name))kind='roof';
+ else if(/wall|plaster|стіна|wallpaper/.test(name))kind='plaster';
+ else if(/stone|chimney|камін|brick|foundation/.test(name))kind='stone';
+
+ if(!houseTextureSet[kind])houseTextureSet[kind]=makeHouseTexture(kind);
+
+ const list=Array.isArray(mesh.material)?mesh.material:[mesh.material];
+ const updated=list.map(original=>{
+  const m=original.clone();
+  m.map=houseTextureSet[kind];
+  m.color.set(0xffffff);
+  m.map.wrapS=m.map.wrapT=THREE.RepeatWrapping;
+  m.map.needsUpdate=true;
+  m.roughness=Math.max(m.roughness||.7,.72);
+  m.needsUpdate=true;
+  return m;
+ });
+ mesh.material=Array.isArray(mesh.material)?updated:updated[0];
+}
+
+/* ТЕКСТУРИ ДЕРЕВА, ЛЬОНУ ТА ОББИВКИ МЕБЛІВ */
+const furnitureTextureCache={};
+function makeFurnitureTexture(kind){
+ if(furnitureTextureCache[kind])return furnitureTextureCache[kind];
+ const c=document.createElement('canvas');c.width=256;c.height=256;
+ const g=c.getContext('2d');
+ const palettes={
+  wood:['#805638','#a7794e','#5b3d2c'],darkwood:['#38271f','#5a3c2c','#241a17'],
+  linen:['#d8c8b3','#f0e5d5','#b9a78f'],velvet:['#9b536f','#c27b96','#71384f'],
+  greenfabric:['#315c4d','#527d68','#234638']
+ };
+ const colors=palettes[kind]||palettes.wood;
+ g.fillStyle=colors[0];g.fillRect(0,0,256,256);
+ if(kind==='wood'||kind==='darkwood'){
+  for(let y=0;y<256;y+=32){g.fillStyle=colors[(y/32|0)%3];g.fillRect(0,y,256,29);g.strokeStyle='#211713';g.globalAlpha=.35;g.beginPath();g.moveTo(0,y+30);g.lineTo(256,y+30);g.stroke();g.globalAlpha=1;
+   for(let x=12;x<256;x+=61){g.strokeStyle=colors[2];g.beginPath();g.ellipse(x,y+13,9,3,0,0,Math.PI*2);g.stroke();}
+  }
+ }else{
+  for(let y=0;y<256;y+=8)for(let x=0;x<256;x+=8){g.fillStyle=((x+y)/8)%2?colors[1]:colors[2];g.globalAlpha=.18;g.fillRect(x,y,4,4);}
+  g.globalAlpha=1;
+  if(kind==='velvet'||kind==='greenfabric'){
+   for(let y=0;y<256;y+=32){g.strokeStyle=colors[1];g.globalAlpha=.25;g.beginPath();g.moveTo(0,y);g.lineTo(256,y);g.stroke();}g.globalAlpha=1;
+  }
+ }
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1.5,1.5);t.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),4);t.needsUpdate=true;
+ furnitureTextureCache[kind]=t;return t;
+}
+
+/* ВНУТРІШНЄ ОЗДОБЛЕННЯ БУДИНКУ */
+function createHouseFurniture(bounds,index=0){
+ if(bounds.isEmpty())return;
+
+ const size=new THREE.Vector3();
+ const center=new THREE.Vector3();
+ bounds.getSize(size);
+ bounds.getCenter(center);
+
+ if(size.x<2||size.z<2)return;
+
+ const width=Math.min(size.x*.72,9);
+ const depth=Math.min(size.z*.72,8);
+ const floor=bounds.min.y+.35;
+ const cx=center.x;
+ const cz=center.z;
+
+ const group=new THREE.Group();
+ group.name='Cozy house interior decorations';
+
+ const wood=new THREE.MeshStandardMaterial({color:0xffffff,map:makeFurnitureTexture('wood'),roughness:.83});
+ const darkWood=new THREE.MeshStandardMaterial({color:0xffffff,map:makeFurnitureTexture('darkwood'),roughness:.85});
+ const cream=new THREE.MeshStandardMaterial({color:0xffffff,map:makeFurnitureTexture('linen'),roughness:.95});
+ const pink=new THREE.MeshStandardMaterial({color:0xffffff,map:makeFurnitureTexture('velvet'),roughness:.9});
+ const red=new THREE.MeshStandardMaterial({color:0x8f394b,roughness:.9});
+ const green=new THREE.MeshStandardMaterial({color:0xffffff,map:makeFurnitureTexture('greenfabric'),roughness:.9});
+ const gold=new THREE.MeshStandardMaterial({color:0xd5a95f,metalness:.35,roughness:.4});
+ const glass=new THREE.MeshStandardMaterial({color:0x9ed9ed,emissive:0x377b9c,emissiveIntensity:.35,roughness:.18});
+ const rug=new THREE.MeshStandardMaterial({color:0x853f5c,roughness:1});
+
+ const carpet=new THREE.Mesh(new THREE.BoxGeometry(width*.72,.055,depth*.55),rug);
+ carpet.position.set(cx,floor+.04,cz);
+ group.add(carpet);
+
+ const carpetLine=new THREE.Mesh(
+  new THREE.BoxGeometry(width*.64,.06,depth*.47),
+  new THREE.MeshStandardMaterial({color:0xe8c9b8,roughness:1})
+ );
+ carpetLine.position.set(cx,floor+.055,cz);
+ group.add(carpetLine);
+
+ const bedX=cx-width*.25;
+ const bedZ=cz-depth*.19;
+ addBox(group,bedX,floor+.35,bedZ,width*.38,.48,depth*.27,wood);
+ addBox(group,bedX,floor+.63,bedZ,width*.36,.12,depth*.25,cream);
+ addBox(group,bedX,floor+.72,bedZ-depth*.075,width*.35,.16,depth*.10,pink);
+ addBox(group,bedX-width*.12,floor+.79,bedZ-depth*.07,width*.10,.13,depth*.08,cream);
+ addBox(group,bedX+width*.12,floor+.79,bedZ-depth*.07,width*.10,.13,depth*.08,cream);
+ addBox(group,bedX,floor+.85,bedZ-depth*.16,width*.40,.95,.15,darkWood);
+
+ for(const side of [-1,1]){
+  const tx=bedX+side*width*.25;
+  addBox(group,tx,floor+.34,bedZ,.62,.65,.62,wood);
+  addBox(group,tx,floor+.69,bedZ,.68,.08,.68,gold);
+
+  const lamp=new THREE.Group();
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.035,.05,.35,8),gold);
+  stem.position.y=.88;
+  lamp.add(stem);
+  const shade=new THREE.Mesh(new THREE.ConeGeometry(.22,.25,12,1,true),cream);
+  shade.position.y=1.12;
+  lamp.add(shade);
+  lamp.position.set(tx,floor,bedZ);
+  group.add(lamp);
+
+  const light=new THREE.PointLight(0xffc98d,.7,5);
+  light.position.set(tx,floor+1.2,bedZ);
+  group.add(light);
+  decorativeLights.push(light);
+ }
+
+ const sofaX=cx+width*.22;
+ const sofaZ=cz+depth*.20;
+ addBox(group,sofaX,floor+.35,sofaZ,width*.34,.55,.95,green);
+ addBox(group,sofaX,floor+.68,sofaZ+.35,width*.34,.48,.22,green);
+ addBox(group,sofaX-width*.13,floor+.63,sofaZ,width*.07,.34,.82,cream);
+ addBox(group,sofaX+width*.13,floor+.63,sofaZ,width*.07,.34,.82,cream);
+ addBox(group,sofaX-width*.10,floor+.65,sofaZ-.15,.35,.25,.32,pink);
+ addBox(group,sofaX+width*.10,floor+.65,sofaZ-.15,.35,.25,.32,cream);
+
+ addBox(group,cx,floor+.42,cz+depth*.02,1.65,.12,.95,wood);
+ for(const dx of [-.65,.65]){
+  for(const dz of [-.32,.32]){
+   addBox(group,cx+dx,floor+.20,cz+depth*.02+dz,.10,.42,.10,darkWood);
+  }
+ }
+
+ const shelfX=cx+width*.40;
+ const shelfZ=cz-depth*.20;
+ addBox(group,shelfX,floor+1.15,shelfZ,.28,2.3,1.5,darkWood);
+ for(let i=0;i<3;i++){
+  addBox(group,shelfX-.02,floor+.55+i*.58,shelfZ,.34,.07,1.43,wood);
+  for(let j=0;j<4;j++){
+   const book=new THREE.Mesh(
+    new THREE.BoxGeometry(.19,.36,.12),
+    new THREE.MeshStandardMaterial({color:[0x9b5264,0x4b7180,0xc49b5e,0x54775f][(i+j)%4]})
+   );
+   book.position.set(shelfX-.02,floor+.77+i*.58,shelfZ-.48+j*.31);
+   group.add(book);
+  }
+ }
+
+ const fireX=cx-width*.38;
+ const fireZ=cz+depth*.20;
+ addBox(group,fireX,floor+.75,fireZ,1.8,1.5,.55,darkWood);
+ addBox(group,fireX,floor+.68,fireZ+.29,1.28,.78,.10,mat(0x1b1718));
+ addBox(group,fireX,floor+.22,fireZ+.35,1.65,.16,.75,wood);
+ addBox(group,fireX,floor+1.53,fireZ,2.05,.18,.72,wood);
+
+ const flame=new THREE.Group();
+ const flameMat=new THREE.MeshBasicMaterial({color:0xff8a36});
+ for(let i=0;i<3;i++){
+  const f=new THREE.Mesh(new THREE.ConeGeometry(.22+i*.04,.75+i*.12,8),flameMat);
+  f.position.set((i-1)*.3,.63,0);
+  f.rotation.z=(i-1)*-.18;
+  flame.add(f);
+ }
+ flame.position.set(fireX,floor+.24,fireZ+.30);
+ group.add(flame);
+ const fireLight=new THREE.PointLight(0xff783c,2.1,10);
+ fireLight.position.set(fireX,floor+1.0,fireZ+.8);
+ group.add(fireLight);
+ fireplaceLights.push({light:fireLight,flame});
+
+ const treeX=cx+width*.39;
+ const treeZ=cz+depth*.37;
+ const treeTrunk=new THREE.Mesh(new THREE.CylinderGeometry(.10,.14,.55,8),wood);
+ treeTrunk.position.set(treeX,floor+.28,treeZ);
+ group.add(treeTrunk);
+
+ for(let i=0;i<3;i++){
+  const layer=new THREE.Mesh(
+   new THREE.ConeGeometry(.85-i*.17,1.25,9),
+   green
+  );
+  layer.position.set(treeX,floor+.75+i*.58,treeZ);
+  group.add(layer);
+ }
+ const star=new THREE.Mesh(new THREE.OctahedronGeometry(.19),gold);
+ star.position.set(treeX,floor+2.55,treeZ);
+ group.add(star);
+
+ for(let i=0;i<13;i++){
+  const a=i*2.4;
+  const y=floor+.45+(i%5)*.36;
+  const bulb=new THREE.Mesh(
+   new THREE.SphereGeometry(.075,8,8),
+   new THREE.MeshBasicMaterial({color:[0xffd37d,0xff8fb7,0x8edbff][i%3]})
+  );
+  bulb.position.set(treeX+Math.cos(a)*(.38+(i%3)*.12),y,treeZ+Math.sin(a)*(.38+(i%3)*.12));
+  group.add(bulb);
+ }
+
+ const windowX=cx;
+ const windowZ=cz-depth*.43;
+ addBox(group,windowX,floor+1.65,windowZ,.12,1.35,1.55,wood);
+ addBox(group,windowX,floor+1.65,windowZ+.08,.08,1.12,1.30,glass);
+ addBox(group,windowX,floor+1.65,windowZ+.15,.10,1.15,.08,cream);
+ addBox(group,windowX,floor+1.65,windowZ+.15,.10,.08,1.35,cream);
+
+ const frameMat=new THREE.MeshStandardMaterial({color:0xd5b16c,metalness:.25,roughness:.55});
+ for(let i=0;i<3;i++){
+  const fx=cx-width*.13+i*.55;
+  const frame=new THREE.Mesh(new THREE.BoxGeometry(.43,.55,.08),frameMat);
+  frame.position.set(fx,floor+2.05,cz-depth*.46);
+  group.add(frame);
+  const picture=new THREE.Mesh(
+   new THREE.PlaneGeometry(.32,.42),
+   new THREE.MeshBasicMaterial({color:[0xd58aa4,0x8eb8c8,0xe7c58b][i]})
+  );
+  picture.position.set(fx,floor+2.05,cz-depth*.46+.05);
+  group.add(picture);
+ }
+
+ group.traverse(o=>{
+  if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}
+ });
+
+ scene.add(group);
+ houseDecorations.push(group);
+
+ const outsideY=bounds.min.y+1.8;
+ for(let i=0;i<5;i++){
+  const x=bounds.min.x+(i/4)*size.x;
+  const z=bounds.max.z+.7;
+  const pole=new THREE.Mesh(
+   new THREE.CylinderGeometry(.055,.08,2.4,8),
+   darkWood
+  );
+  pole.position.set(x,outsideY,z);
+  scene.add(pole);
+
+  const bulb=new THREE.Mesh(
+   new THREE.SphereGeometry(.16,12,12),
+   new THREE.MeshBasicMaterial({color:0xffd79a})
+  );
+  bulb.position.set(x,outsideY+1.25,z);
+  scene.add(bulb);
+
+  const light=new THREE.PointLight(0xffc98b,.55,5);
+  light.position.copy(bulb.position);
+  scene.add(light);
+  decorativeLights.push(light);
+ }
+}
+
+/* ДЕКОРАТИВНА ЗОНА БІЛЯ ОЗЕРА */
+function createLakeDecorations(){
+ const group=new THREE.Group();
+
+ const x=5,z=-53,y=terrainHeight(5,-53);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,1.1,8),mat(0x61442f));
+ trunk.position.set(x,y+.55,z);
+ group.add(trunk);
+
+ for(let i=0;i<4;i++){
+  const layer=new THREE.Mesh(
+   new THREE.ConeGeometry(1.65-i*.27,2.5,10),
+   mat(i%2?0x1d5548:0x286452)
+  );
+  layer.position.set(x,y+1.6+i*1.05,z);
+  group.add(layer);
+ }
+
+ const star=new THREE.Mesh(
+  new THREE.OctahedronGeometry(.35),
+  new THREE.MeshStandardMaterial({color:0xffd16e,emissive:0x9a5c18,emissiveIntensity:.5})
+ );
+ star.position.set(x,y+5.3,z);
+ group.add(star);
+
+ for(let i=0;i<24;i++){
+  const a=i*2.4;
+  const h=.7+(i%6)*.7;
+  const bulb=new THREE.Mesh(
+   new THREE.SphereGeometry(.095,8,8),
+   new THREE.MeshBasicMaterial({color:[0xffb5d0,0xffdf91,0x9bdfff][i%3]})
+  );
+  bulb.position.set(x+Math.cos(a)*(.45+(i%3)*.17),y+h,z+Math.sin(a)*(.45+(i%3)*.17));
+  group.add(bulb);
+ }
+
+ const benchWood=mat(0x684a36);
+ const benchMetal=mat(0x303e4b);
+ addBox(group,-1.8,y+.65,-52,3.3,.18,.65,benchWood);
+ addBox(group,-1.8,y+1.25,-52.25,3.3,1.1,.16,benchWood);
+ for(const bx of [-3,-.6]){
+  addBox(group,bx,y+.3,-52,.15,.7,.15,benchMetal);
+ }
+
+ for(const lx of [-5,7]){
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.08,.12,3.3,8),mat(0x3b3536));
+  pole.position.set(lx,y+1.65,-55);
+  group.add(pole);
+  const lamp=new THREE.Mesh(
+   new THREE.SphereGeometry(.3,12,12),
+   new THREE.MeshBasicMaterial({color:0xffd99c})
+  );
+  lamp.position.set(lx,y+3.4,-55);
+  group.add(lamp);
+  const light=new THREE.PointLight(0xffc98b,1.2,11);
+  light.position.copy(lamp.position);
+  group.add(light);
+  decorativeLights.push(light);
+ }
+
+ group.traverse(o=>{
+  if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}
+ });
+ scene.add(group);
+}
+
+function registerVillageObjects(model){
+ houseZones=[];benchZones=[];
+ const houseMeshes=[];const benchMeshes=[];
+ model.traverse(obj=>{
+  if(!obj.isMesh)return;
+  const name=(obj.name+' '+(obj.parent?.name||'')).toLowerCase();
+    if(name.includes('mountain-guesthouse')||/guesthouse|house|building|cabin|hut|будинок|будино|хата|домик/.test(name))houseMeshes.push(obj);
+  if(name.includes('carved-village-bench'))benchMeshes.push(obj);
+ });
+
+ if(houseMeshes.length){
+  /* Розділяємо меші за близькістю, щоб кожен будинок отримав власний інтер’єр. */
+  const entries=houseMeshes.map(mesh=>{
+   textureHouseMesh(mesh);
+   const box=new THREE.Box3().setFromObject(mesh);
+   const center=box.getCenter(new THREE.Vector3());
+   return {mesh,box,center};
+  });
+  const clusters=[];
+  for(const entry of entries){
+   let best=null,bestDistance=Infinity;
+   for(const cluster of clusters){
+    const d=cluster.center.distanceTo(entry.center);
+    if(d<bestDistance){bestDistance=d;best=cluster;}
+   }
+   if(best&&bestDistance<8.5){
+    best.items.push(entry);best.bounds.union(entry.box);
+    best.center.copy(best.bounds.getCenter(new THREE.Vector3()));
+   }else{
+    clusters.push({items:[entry],bounds:entry.box.clone(),center:entry.center.clone()});
+   }
+  }
+
+  clusters.forEach((cluster,index)=>{
+   const bounds=cluster.bounds;
+   const size=new THREE.Vector3();bounds.getSize(size);
+   if(size.x<1||size.z<1||size.y<1)return;
+   const doorWidth=Math.min(2.2,size.x*.24);
+   const doorHeight=Math.min(3.1,size.y*.76);
+   const door={
+    x:(bounds.min.x+bounds.max.x)/2,z:bounds.max.z,
+    bottom:bounds.min.y+.03,top:bounds.min.y+doorHeight,
+    width:doorWidth,height:doorHeight
+   };
+   cluster.items.forEach(item=>applyDoorOpening(item.mesh,door));
+   createDoorFrame(door);
+   houseZones.push({minX:bounds.min.x,maxX:bounds.max.x,minZ:bounds.min.z,maxZ:bounds.max.z,doorX:door.x,doorZ:door.z,doorWidth});
+   createHouseFurniture(bounds,index);
+   if(index===0){
+    const c=bounds.getCenter(new THREE.Vector3());
+    adventurePositions=[
+     {x:door.x,z:door.z-2.0},
+     {x:door.x+Math.min(7,size.x+3),z:door.z+3.5},
+     {x:-10,z:-67},
+     {x:5,z:-53},
+     {x:0,z:-75}
+    ];
+   }
+  });
+ }else{
+  console.warn('Не знайдено мешів будинків за назвами.');
+  adventurePositions=[{x:0,z:5},{x:7,z:1},{x:-7,z:-4},{x:5,z:-53},{x:0,z:-75}];
+ }
+
+ benchMeshes.forEach(mesh=>{
+  const bounds=new THREE.Box3().setFromObject(mesh);
+  if(!bounds.isEmpty())benchZones.push({minX:bounds.min.x,maxX:bounds.max.x,minZ:bounds.min.z,maxZ:bounds.max.z});
+ });
+ createLakeDecorations();
+ setupAdventure();
+
+ /* setupAdventure міг уже створити маркери до завершення завантаження села. Переставляємо їх на реальні точки. */
+ if(adventureMarkers.length&&adventurePositions.length===5){
+  adventureMarkers.forEach(marker=>scene.remove(marker));
+  adventureMarkers=[];adventureObjects=[];
+  adventurePositions.forEach((pos,i)=>createQuestMarker(pos,i));
+  updateQuestHUD();
+ }
+ console.log('Об’єкти села:',{будинки:clustersCount(),лавочки:benchZones.length});
+ function clustersCount(){return houseZones.length;}
+}
+
+function isBenchBlocked(x,z){
+ for(const b of benchZones){
+  if(x>b.minX-playerRadius&&x<b.maxX+playerRadius&&
+     z>b.minZ-playerRadius&&z<b.maxZ+playerRadius)return true;
+ }
+ return false;
+}
+
+function isHouseBlocked(x,z,fromX,fromZ){
+ for(const h of houseZones){
+  const wasInside=fromX>h.minX&&fromX<h.maxX&&fromZ>h.minZ&&fromZ<h.maxZ;
+  const willBeInside=x>h.minX&&x<h.maxX&&z>h.minZ&&z<h.maxZ;
+
+  if(wasInside!==willBeInside){
+   const doorPass=
+    Math.abs(x-h.doorX)<h.doorWidth/2-playerRadius*.25&&
+    Math.abs(z-h.doorZ)<1.45;
+   if(!doorPass)return true;
+  }
+ }
+ return false;
+}
+
+function canMoveTo(x,z){
+ if(isBenchBlocked(x,z))return false;
+ if(me&&isHouseBlocked(x,z,me.group.position.x,me.group.position.z))return false;
+ return true;
+}
+
+function moveSpawnOffBenches(player){
+ if(!player)return;
+
+ const startX=player.group.position.x;
+ const startZ=player.group.position.z;
+ if(!isBenchBlocked(startX,startZ))return;
+
+ for(let radius=1;radius<=8;radius+=.5){
+  for(let angle=0;angle<Math.PI*2;angle+=Math.PI/8){
+   const x=startX+Math.cos(angle)*radius;
+   const z=startZ+Math.sin(angle)*radius;
+
+   if(!isBenchBlocked(x,z)){
+    player.group.position.x=x;
+    player.group.position.z=z;
+    return;
+   }
+  }
+ }
+}
+
 function createVillage(){
  network('Завантажуємо наше село ❤️');
 
@@ -367,15 +1258,8 @@ function createVillage(){
    if(obj.isMesh){
     obj.castShadow=true;
     obj.receiveShadow=true;
-
     const materials=Array.isArray(obj.material)?obj.material:[obj.material];
-
-    materials.forEach(material=>{
-     if(material&&material.map){
-      material.map.colorSpace=THREE.SRGBColorSpace;
-      material.map.needsUpdate=true;
-     }
-    });
+    materials.forEach(prepareVillageMaterial);
    }
   });
 
@@ -384,7 +1268,6 @@ function createVillage(){
   const bounds=new THREE.Box3().setFromObject(model);
   const size=new THREE.Vector3();
   const center=new THREE.Vector3();
-
   bounds.getSize(size);
   bounds.getCenter(center);
 
@@ -397,59 +1280,209 @@ function createVillage(){
   const largestSide=Math.max(size.x,size.z);
   const targetSize=58;
   const scale=targetSize/largestSide;
-
   const village=new THREE.Group();
 
   model.scale.setScalar(scale);
-  model.position.set(
-   -center.x*scale,
-   -bounds.min.y*scale,
-   -center.z*scale
-  );
+  model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
 
   village.add(model);
   village.position.set(0,terrainHeight(0,0),0);
-
   scene.add(village);
   villageModel=village;
-
   village.updateMatrixWorld(true);
 
   const finalBounds=new THREE.Box3().setFromObject(village);
   const finalSize=new THREE.Vector3();
   finalBounds.getSize(finalSize);
-
   village.position.y+=terrainHeight(0,0)-finalBounds.min.y;
+  village.updateMatrixWorld(true);
+
+  registerVillageObjects(model);
+  moveSpawnOffBenches(me);
+  moveSpawnOffBenches(remote);
 
   network('Наше село завантажено ❤️');
   say('Ласкаво просимо до нашого села ❤️');
 
   console.log('Оригінальне село завантажено:',{
-   originalSize:size,finalSize,scale
+   originalSize:size,finalSize,scale,
+   benches:benchZones.length,houses:houseZones.length
   });
- },
- undefined,
- error=>{
+ },undefined,error=>{
   console.error('Помилка завантаження model.glb:',error);
   network('Помилка завантаження села');
   say('Не вдалося завантажити model.glb');
  });
 }
 
+function createWinterCinema(){
+ const group=new THREE.Group();
+ const y=terrainHeight(cinemaLocation.x,cinemaLocation.z);
+ const frame=mat(0x44312d);
+ const gold=mat(0xe4b668,.45);
+ addBox(group,cinemaLocation.x,y+5.7,cinemaLocation.z,16.6,9.4,.6,frame);
+
+ const canvas=document.createElement('canvas');
+ canvas.width=1024;canvas.height=576;
+ const ctx=canvas.getContext('2d');
+ const gradient=ctx.createLinearGradient(0,0,1024,576);
+ gradient.addColorStop(0,'#162c4c');gradient.addColorStop(1,'#472644');
+ ctx.fillStyle=gradient;ctx.fillRect(0,0,1024,576);
+ ctx.textAlign='center';
+ ctx.fillStyle='#ffdbeb';ctx.font='bold 68px Arial';
+ ctx.fillText('НАШ ЗИМОВИЙ КІНОТЕАТР',512,210);
+ ctx.font='110px Arial';ctx.fillText('▶',512,355);
+ ctx.font='36px Arial';ctx.fillText('Підійди ближче та натисни «ПЕРЕГЛЯНУТИ»',512,445);
+ const texture=new THREE.CanvasTexture(canvas);
+ texture.colorSpace=THREE.SRGBColorSpace;
+ const screen=new THREE.Mesh(new THREE.PlaneGeometry(15.8,8.6),
+  new THREE.MeshBasicMaterial({map:texture}));
+ screen.position.set(cinemaLocation.x,y+5.7,cinemaLocation.z+.32);
+ group.add(screen);
+ for(const x of [cinemaLocation.x-7,cinemaLocation.x+7]){
+  addBox(group,x,y+.75,cinemaLocation.z,.45,1.5,.7,frame);
+  const lamp=new THREE.Mesh(new THREE.SphereGeometry(.18,12,12),
+   new THREE.MeshBasicMaterial({color:0xffd79a}));
+  lamp.position.set(x,y+10.55,cinemaLocation.z+.35);
+  group.add(lamp);
+ }
+ scene.add(group);
+
+ const tree=new THREE.Group();
+ const ty=terrainHeight(decoratingTreeLocation.x,decoratingTreeLocation.z);
+ tree.position.set(decoratingTreeLocation.x,ty,decoratingTreeLocation.z);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.32,.48,2.2,10),mat(0x65432c));
+ trunk.position.y=1.1;tree.add(trunk);
+ for(let i=0;i<4;i++){
+  const layer=new THREE.Mesh(new THREE.ConeGeometry(3.4-i*.53,4,12),
+   mat(i%2?0x1d5548:0x286452));
+  layer.position.y=2.8+i*1.45;layer.castShadow=true;tree.add(layer);
+ }
+ treeStar=new THREE.Mesh(new THREE.OctahedronGeometry(.45),
+  new THREE.MeshStandardMaterial({color:0xffdb70,emissive:0xb66b1a,emissiveIntensity:.7}));
+ treeStar.position.y=9.2;treeStar.visible=false;tree.add(treeStar);
+ const colors=[0xff638f,0xffd574,0x8bdfff,0xe8b2ff];
+ for(let i=0;i<TREE_ORNAMENTS;i++){
+  const level=Math.floor(i/4);
+  const angle=(i%4)*Math.PI/2+level*.7;
+  const radius=2.7-level*.52;
+  const ornament=new THREE.Mesh(new THREE.SphereGeometry(.28,12,10),
+   new THREE.MeshStandardMaterial({color:colors[i%colors.length],metalness:.45,roughness:.2,
+    emissive:colors[i%colors.length],emissiveIntensity:.15}));
+  ornament.position.set(Math.sin(angle)*radius,2.7+level*1.45,Math.cos(angle)*radius);
+  ornament.visible=false;tree.add(ornament);treeOrnaments.push(ornament);
+ }
+ scene.add(tree);
+ updateTreeDecorations();
+}
+
+function updateTreeDecorations(){
+ treeOrnaments.forEach((ornament,i)=>ornament.visible=i<treeDecorations);
+ if(treeStar)treeStar.visible=treeDecorations>=TREE_ORNAMENTS;
+}
+
+function nearLocation(location,distance){
+ return me&&Math.hypot(me.group.position.x-location.x,me.group.position.z-location.z)<distance;
+}
+
+function updateWorldInteraction(){
+ const button=$('worldInteraction');
+ if(!started||videoModalOpen||adventureModalOpen||decorating){
+  button.style.display='none';return;
+ }
+ if(nearLocation(decoratingTreeLocation,6.5)){
+  button.style.display='block';
+  button.textContent=treeDecorations<TREE_ORNAMENTS
+   ?'🎄 ПРИКРАСИТИ '+treeDecorations+'/'+TREE_ORNAMENTS:'🎄 ЯЛИНКУ ПРИКРАШЕНО ❤️';
+ }else if(nearLocation(cinemaLocation,10)){
+  button.style.display='block';button.textContent='🎬 ПЕРЕГЛЯНУТИ';
+ }else button.style.display='none';
+}
+
+function interactWithWorld(){
+ if(videoModalOpen||adventureModalOpen||decorating)return;
+ if(nearLocation(decoratingTreeLocation,6.5)){
+  if(treeDecorations>=TREE_ORNAMENTS){say('Ялинка вже прикрашена ❤️');return;}
+  if(petting||pettingApproach||beingPetted){say('Спочатку заверши дію ❤️');return;}
+  decorating=true;decorationTime=0;kneeling=false;running=false;
+  jumping=false;jumpVelocity=0;me.group.position.y=0;me.moving=false;
+  joyX=0;joyY=0;$('joyKnob').style.transform='translate(0px,0px)';
+  $('kneel').textContent='НА КОЛІНА';
+ }else if(nearLocation(cinemaLocation,10)){
+  openCinema();
+ }else tryAdventureInteraction();
+}
+
+function updateDecorating(dt){
+ if(!decorating)return;
+ decorationTime+=dt;
+ const dx=decoratingTreeLocation.x-me.group.position.x;
+ const dz=decoratingTreeLocation.z-me.group.position.z;
+ const yaw=Math.atan2(dx,dz);
+ let delta=yaw-me.group.rotation.y;
+ delta=Math.atan2(Math.sin(delta),Math.cos(delta));
+ me.group.rotation.y+=delta*Math.min(1,dt*10);
+ if(decorationTime>=2){
+  decorating=false;
+  treeDecorations=Math.min(TREE_ORNAMENTS,treeDecorations+1);
+  updateTreeDecorations();
+  say(treeDecorations===TREE_ORNAMENTS?'Ялинка готова! ❤️':'Іграшку повішено 🎄');
+ }
+}
+
+function applyDecoratingPose(player,time){
+ if(!player?.rig)return;
+ const r=player.rig;
+ const wave=Math.sin(time*5)*.18;
+ applyBoneRotation(r.rightArm,r.rightArmOriginal,-1.55+wave,0,-.25);
+ applyBoneRotation(r.rightForeArm,r.rightForeArmOriginal,-1.1+wave);
+ applyBoneRotation(r.leftArm,r.leftArmOriginal,-.35,0,.2);
+}
+
+function setCinemaVideo(url){
+ let parsed;
+ try{parsed=new URL(url,location.href);}catch(e){
+  $('videoStatus').textContent='Неправильне посилання на відео.';return;
+ }
+ if(!['http:','https:'].includes(parsed.protocol)){
+  $('videoStatus').textContent='Використай посилання http або https.';return;
+ }
+ const player=$('videoPlayer');
+ player.pause();player.src=parsed.href;player.load();
+ $('videoStatus').textContent='Натисни ▶ на відео, щоб почати перегляд.';
+}
+
+function openCinema(){
+ videoModalOpen=true;$('videoModal').style.display='flex';
+ joyX=0;joyY=0;running=false;
+ $('joyKnob').style.transform='translate(0px,0px)';
+ const list=$('videoList');list.replaceChildren();
+ CINEMA_VIDEOS.forEach(item=>{
+  if(!item.url)return;
+  const button=document.createElement('button');
+  button.type='button';button.textContent=item.title||'Відео';
+  button.addEventListener('click',()=>setCinemaVideo(item.url));
+  list.appendChild(button);
+ });
+ $('videoStatus').textContent=CINEMA_VIDEOS.length
+  ?'Обери відео зі списку.':'Поки немає відео. Додай посилання нижче або в CINEMA_VIDEOS.';
+}
+
+function closeCinema(){
+ $('videoPlayer').pause();$('videoModal').style.display='none';videoModalOpen=false;
+}
+
 function createPath(){
  const pts=[];
-
  for(let i=0;i<30;i++){
   pts.push(new THREE.Vector3(Math.sin(i*.25)*12,.07,25-i*1.5));
  }
 
  const curve=new THREE.CatmullRomCurve3(pts);
-
  const path=new THREE.Mesh(
   new THREE.TubeGeometry(curve,120,1.7,10,false),
   new THREE.MeshStandardMaterial({color:0x9aa7a8,roughness:1})
  );
-
  path.receiveShadow=true;
  scene.add(path);
 }
@@ -467,14 +1500,9 @@ function createSnow(){
  const geo=new THREE.BufferGeometry();
  geo.setAttribute('position',new THREE.BufferAttribute(p,3));
 
- snowPoints=new THREE.Points(
-  geo,
-  new THREE.PointsMaterial({
-   color:0xffffff,size:.075,transparent:true,
-   opacity:.35,depthWrite:false
-  })
- );
-
+ snowPoints=new THREE.Points(geo,new THREE.PointsMaterial({
+  color:0xffffff,size:.075,transparent:true,opacity:.35,depthWrite:false
+ }));
  scene.add(snowPoints);
 }
 
@@ -491,15 +1519,94 @@ function createAtmosphere(){
  const geo=new THREE.BufferGeometry();
  geo.setAttribute('position',new THREE.BufferAttribute(positions,3));
 
- windParticles=new THREE.Points(
-  geo,
-  new THREE.PointsMaterial({
-   color:0xd9efff,size:.025,transparent:true,
-   opacity:.10,depthWrite:false
-  })
+ windParticles=new THREE.Points(geo,new THREE.PointsMaterial({
+  color:0xd9efff,size:.025,transparent:true,opacity:.10,depthWrite:false
+ }));
+ scene.add(windParticles);
+}
+
+/* СИСТЕМА ПРИГОДИ: П'ЯТЬ ЛИСТІВ */
+function createQuestMarker(position,index){
+ const group=new THREE.Group();
+ const color=index===4?0xffb5d4:0x8fdfff;
+
+ const ring=new THREE.Mesh(
+  new THREE.TorusGeometry(.62,.075,10,32),
+  new THREE.MeshStandardMaterial({
+   color,emissive:color,emissiveIntensity:.85,
+    actions.innerHTML='';
+
+ const close=document.createElement('button');
+ close.className='letterButton';
+ close.textContent='НАША ІСТОРІЯ ❤️';
+ close.addEventListener('click',()=>{
+  $('adventureModal').style.display='none';
+  adventureModalOpen=false;
+ });
+ actions.appendChild(close);
+}
+
+function closeLetter(){
+ $('adventureModal').style.display='none';
+ adventureModalOpen=false;
+}
+
+function tryAdventureInteraction(){
+ if(adventureModalOpen){
+  closeLetter();
+  return;
+ }
+
+ if(adventureStage>=5){
+  showFinalSurprise();
+  return;
+ }
+
+ if(!me||!adventureMarkers.length){
+  say('Пригода ще завантажується...');
+  return;
+ }
+
+ const marker=adventureMarkers[adventureStage];
+ if(!marker)return;
+
+ const distance=Math.hypot(
+  me.group.position.x-marker.position.x,
+  me.group.position.z-marker.position.z
  );
 
- scene.add(windParticles);
+ if(distance>4.8){
+  say('Підійди ближче до сяючого знака ✨');
+  return;
+ }
+
+ openLetter(adventureStage);
+}
+
+function updateAdventure(dt){
+ if(!adventureReady)return;
+
+ const time=performance.now()*.001;
+
+ adventureMarkers.forEach((marker,i)=>{
+  if(!marker.visible)return;
+  const d=marker.userData;
+  d.crystal.rotation.y+=dt*1.5;
+  d.crystal.rotation.x=Math.sin(time*1.4)*.16;
+  d.ring.rotation.z+=dt*.35;
+  d.beam.material.opacity=.09+Math.sin(time*2.4)*.035;
+  marker.position.y=terrainHeight(marker.position.x,marker.position.z)+Math.sin(time*2)*.12;
+ });
+
+ fireplaceLights.forEach((item,i)=>{
+  const pulse=Math.sin(time*7+i)*.25;
+  item.light.intensity=2.0+pulse;
+  item.flame.scale.y=.9+Math.sin(time*9+i)*.12;
+ });
+
+ decorativeLights.forEach((light,i)=>{
+  light.intensity=.5+Math.sin(time*2+i)*.12;
+ });
 }
 
 function normalizeBoneName(name){
@@ -531,13 +1638,17 @@ function setupCharacterRig(player,model){
   leftArm:findBone(all,[/mixamorigleftarm$/,/leftupperarm$/,/leftarm$/,/upperarml$/,/arml$/]),
   rightArm:findBone(all,[/mixamorigrightarm$/,/rightupperarm$/,/rightarm$/,/upperarmr$/,/armr$/]),
   leftForeArm:findBone(all,[/mixamorigleftforearm$/,/leftforearm$/,/leftlowerarm$/,/forearml$/]),
-  rightForeArm:findBone(all,[/mixamorigrightforearm$/,/rightforearm$/,/rightlowerarm$/,/forearmr$/])
+  rightForeArm:findBone(all,[/mixamorigrightforearm$/,/rightforearm$/,/rightlowerarm$/,/forearmr$/]),
+  leftHand:findBone(all,[/mixamoriglefthand$/,/lefthand$/,/handl$/]),
+  rightHand:findBone(all,[/mixamorigrighthand$/,/righthand$/,/handr$/])
  };
 
  for(const [key,bone] of Object.entries(rig)){
   if(bone){
    rig[key+'Original']=bone.quaternion.clone();
    if(key==='hips')rig.hipsPositionOriginal=bone.position.clone();
+   if(key==='head')rig.headPositionOriginal=bone.position.clone();
+   if(key==='neck')rig.neckPositionOriginal=bone.position.clone();
   }
  }
 
@@ -546,7 +1657,6 @@ function setupCharacterRig(player,model){
 }
 
 /* ПЕРСОНАЖІ: ВИСОТА 4.2 */
-
 function createCharacter(type,isRemote=false){
  const group=new THREE.Group();
 
@@ -571,7 +1681,6 @@ function createCharacter(type,isRemote=false){
 
     if(obj.material){
      const materials=Array.isArray(obj.material)?obj.material:[obj.material];
-
      materials.forEach(m=>{
       if(m.map)m.map.colorSpace=THREE.SRGBColorSpace;
       m.roughness=Math.max(m.roughness||.6,.45);
@@ -583,17 +1692,16 @@ function createCharacter(type,isRemote=false){
   const box=new THREE.Box3().setFromObject(model);
   const size=new THREE.Vector3();
   const center=new THREE.Vector3();
-
   box.getSize(size);
   box.getCenter(center);
 
-  // Обидва персонажі мають висоту 4.2.
   const scale=4.2/Math.max(size.y,.001);
-
   model.scale.setScalar(scale);
   model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
 
   player.model=model;
+  model.visible=isRemote||!firstPerson;
+
   player.poseRoot=new THREE.Group();
   group.add(player.poseRoot);
   player.poseRoot.add(model);
@@ -619,7 +1727,6 @@ function createCharacter(type,isRemote=false){
 
   player.loaded=true;
   console.log('Модель персонажа завантажена:',file);
-
  },undefined,error=>{
   console.error('Помилка завантаження:',MODEL_URLS[type],error);
   network('Помилка завантаження: '+file);
@@ -627,6 +1734,11 @@ function createCharacter(type,isRemote=false){
  });
 
  return player;
+}
+
+function applyCameraMode(){
+ if(me&&me.model)me.model.visible=!firstPerson;
+ $('cameraMode').textContent=firstPerson?'3-ТЄ ЛИЦЕ':'1-ШЕ ЛИЦЕ';
 }
 
 function setRole(host){
@@ -645,32 +1757,23 @@ function setRole(host){
  joyY=0;
 
  $('joyKnob').style.transform='translate(0px,0px)';
- $('kneel').textContent='НА КОЛІНА';
 
  me=createCharacter(host?'man':'woman');
  remote=createCharacter(host?'woman':'man',true);
 
  me.group.position.set(host?0:5,0,host?0:5);
- remote.group.position.set(host?5:0,0,host?5:0);
+ remote.group.position.set(host?5:0,0,host?0:0);
 
  remoteTarget={
-  x:remote.group.position.x,
-  z:remote.group.position.z,
-  yaw:0,moving:false,running:false,
-  kneeling:false,petting:false
+  x:remote.group.position.x,z:remote.group.position.z,
+  yaw:0,moving:false,running:false,kneeling:false,petting:false
  };
 
  cameraYaw=0;
- cameraPitch=.22;
+ cameraPitch=-.13;
+
+ applyCameraMode();
  updateSwitchButton();
-}
-
-function updateSwitchButton(){
- const button=$('switchCharacter');
- if(!started)return;
-
- button.style.display='block';
- button.textContent=isMalePlayer?'ТЕСТ: ЛІЗА':'ТЕСТ: Я';
 }
 
 function switchTestCharacter(){
@@ -686,11 +1789,17 @@ function switchTestCharacter(){
  say(nextRole?'Ти граєш за себе ❤️':'Ти граєш за Лізу ❤️');
 }
 
+function updateSwitchButton(){
+ const button=$('switchCharacter');
+ if(!started)return;
+ button.style.display='block';
+ button.textContent=isMalePlayer?'ТЕСТ: ЛІЗА':'ТЕСТ: Я';
+}
+
 function setAnimation(p,name){
  if(!p||!p.mixer)return;
 
  let next;
-
  if(name==='run')next=p.actions.run||p.actions.walk||p.actions.idle;
  else if(name==='walk')next=p.actions.walk||p.actions.idle;
  else next=p.actions.idle||p.currentAction;
@@ -712,11 +1821,10 @@ function applyBoneRotation(bone,original,x,y=0,z=0,blend=1){
  const q=new THREE.Quaternion().setFromEuler(
   new THREE.Euler(x*blend,y*blend,z*blend,'XYZ')
  );
-
  bone.quaternion.copy(original).multiply(q);
 }
 
-function updateKneelingPose(p,blend,dt){
+function updateKneelingPose(p,blend,dt,isPetted=false){
  if(!p.rig)return;
 
  const r=p.rig;
@@ -734,17 +1842,25 @@ function updateKneelingPose(p,blend,dt){
   const q=new THREE.Quaternion().setFromEuler(
    new THREE.Euler(.06*blend,0,0,'XYZ')
   );
-
   r.hips.quaternion.copy(r.hipsOriginal).multiply(q);
  }
 
- p.armPushTime=(p.armPushTime||0)+dt*2;
- const push=Math.sin(p.armPushTime)*.025;
+ p.armPushTime=(p.armPushTime||0)+dt*(isPetted?2.4:2);
+ const push=Math.sin(p.armPushTime)*.018;
 
- applyBoneRotation(r.leftArm,r.leftArmOriginal,-.85+push,0,.16,blend);
- applyBoneRotation(r.rightArm,r.rightArmOriginal,-.85+push,0,-.16,blend);
- applyBoneRotation(r.leftForeArm,r.leftForeArmOriginal,-1.15,0,-.12,blend);
- applyBoneRotation(r.rightForeArm,r.rightForeArmOriginal,-1.15,0,.12,blend);
+ if(isPetted){
+  applyBoneRotation(r.leftArm,r.leftArmOriginal,-1.12+push,0,.24,blend);
+  applyBoneRotation(r.rightArm,r.rightArmOriginal,-1.12+push,0,-.24,blend);
+  applyBoneRotation(r.leftForeArm,r.leftForeArmOriginal,-1.48,0,-.10,blend);
+  applyBoneRotation(r.rightForeArm,r.rightForeArmOriginal,-1.48,0,.10,blend);
+  applyBoneRotation(r.leftHand,r.leftHandOriginal,-.12,0,0,blend);
+  applyBoneRotation(r.rightHand,r.rightHandOriginal,-.12,0,0,blend);
+ }else{
+  applyBoneRotation(r.leftArm,r.leftArmOriginal,-.85+push,0,.16,blend);
+  applyBoneRotation(r.rightArm,r.rightArmOriginal,-.85+push,0,-.16,blend);
+  applyBoneRotation(r.leftForeArm,r.leftForeArmOriginal,-1.15,0,-.12,blend);
+  applyBoneRotation(r.rightForeArm,r.rightForeArmOriginal,-1.15,0,.12,blend);
+ }
 }
 
 function resetKneelingPose(p){
@@ -762,11 +1878,11 @@ function resetKneelingPose(p){
  restoreBone(r.rightArm,r.rightArmOriginal);
  restoreBone(r.leftForeArm,r.leftForeArmOriginal);
  restoreBone(r.rightForeArm,r.rightForeArmOriginal);
+ restoreBone(r.leftHand,r.leftHandOriginal);
+ restoreBone(r.rightHand,r.rightHandOriginal);
  restoreBone(r.hips,r.hipsOriginal);
 
- if(r.hips&&r.hipsPositionOriginal){
-  r.hips.position.copy(r.hipsPositionOriginal);
- }
+ if(r.hips&&r.hipsPositionOriginal)r.hips.position.copy(r.hipsPositionOriginal);
 }
 
 function updateHeadMotion(p,dt,isKneeling,isPetted=false){
@@ -780,6 +1896,8 @@ function updateHeadMotion(p,dt,isKneeling,isPetted=false){
   if(p.wasHeadKneeling){
    restoreBone(head,r.headOriginal);
    restoreBone(neck,r.neckOriginal);
+   if(head&&r.headPositionOriginal)head.position.copy(r.headPositionOriginal);
+   if(neck&&r.neckPositionOriginal)neck.position.copy(r.neckPositionOriginal);
    p.wasHeadKneeling=false;
   }
   return;
@@ -788,11 +1906,13 @@ function updateHeadMotion(p,dt,isKneeling,isPetted=false){
  p.wasHeadKneeling=true;
  if(!head&&!neck)return;
 
- p.headBobTime=(p.headBobTime||0)+dt*(isPetted?9:3.5);
+ p.headBobTime=(p.headBobTime||0)+dt*(isPetted?6:3.5);
 
  const amount=isPetted
-  ?Math.sin(p.headBobTime)*.30
-  :(1-Math.cos(p.headBobTime))*.08;
+  ?Math.sin(p.headBobTime)*.12
+  :(1-Math.cos(p.headBobTime))*.045;
+
+ if(head&&r.headPositionOriginal)head.position.y=r.headPositionOriginal.y;
 
  if(neck&&r.neckOriginal){
   const q=new THREE.Quaternion().setFromEuler(
@@ -824,28 +1944,29 @@ function updatePose(p,dt,moving,isRunning,isKneeling,isPetted=false){
 
  if(p.mixer&&!activeKneel)p.mixer.update(dt);
 
- if(p.kneelBlend>.001)updateKneelingPose(p,p.kneelBlend,dt);
+ if(p.kneelBlend>.001)updateKneelingPose(p,p.kneelBlend,dt,isPetted);
  else resetKneelingPose(p);
 
  updateHeadMotion(p,dt,activeKneel,isPetted);
 }
 
+/* ВИПРАВЛЕНИЙ РУХ: НАПРЯМОК ВІД КАМЕРИ */
 function getMovement(forward,side){
- const fx=Math.sin(cameraYaw);
- const fz=Math.cos(cameraYaw);
- const rx=Math.cos(cameraYaw);
- const rz=-Math.sin(cameraYaw);
+ const view=new THREE.Vector3();
+ if(camera)camera.getWorldDirection(view);
+ else view.set(Math.sin(cameraYaw),0,Math.cos(cameraYaw));
 
- let x=fx*forward+rx*side;
- let z=fz*forward+rz*side;
+ view.y=0;
+ if(view.lengthSq()<.0001)view.set(Math.sin(cameraYaw),0,Math.cos(cameraYaw));
+ view.normalize();
 
+ const right=new THREE.Vector3().crossVectors(view,new THREE.Vector3(0,1,0)).normalize();
+
+ let x=view.x*forward+right.x*side;
+ let z=view.z*forward+right.z*side;
  const length=Math.hypot(x,z);
 
- if(length>1){
-  x/=length;
-  z/=length;
- }
-
+ if(length>1){x/=length;z/=length;}
  return{x,z};
 }
 
@@ -854,37 +1975,42 @@ function faceCharacter(character,targetCharacter,dt,speed=10){
 
  const dx=targetCharacter.group.position.x-character.group.position.x;
  const dz=targetCharacter.group.position.z-character.group.position.z;
-
  const desiredYaw=Math.atan2(dx,dz);
 
  let difference=desiredYaw-character.group.rotation.y;
  difference=Math.atan2(Math.sin(difference),Math.cos(difference));
-
  character.group.rotation.y+=difference*Math.min(1,dt*speed);
 }
 
 function updatePlayer(dt){
  if(!me)return;
 
+ if(videoModalOpen||adventureModalOpen||decorating){
+  me.moving=false;
+  updatePose(me,dt,false,false,false,false);
+  if(decorating)applyDecoratingPose(me,decorationTime);
+  return;
+ }
+
  if(pettingApproach&&remote&&remote.loaded){
   const dx=remote.group.position.x-me.group.position.x;
   const dz=remote.group.position.z-me.group.position.z;
-
   const distance=Math.hypot(dx,dz);
-
-  // Ліза зупиняється на відстані 0.5 від твого персонажа.
   const stopDistance=.5;
 
   if(distance>stopDistance){
    const step=Math.min(distance-stopDistance,4.2*dt);
+   const nextX=me.group.position.x+(dx/distance)*step;
+   const nextZ=me.group.position.z+(dz/distance)*step;
 
-   me.group.position.x+=(dx/distance)*step;
-   me.group.position.z+=(dz/distance)*step;
+   if(canMoveTo(nextX,nextZ)){
+    me.group.position.x=nextX;
+    me.group.position.z=nextZ;
+   }
 
    faceCharacter(me,remote,dt,10);
    me.moving=true;
    updatePose(me,dt,true,false,false,false);
-
   }else{
    pettingApproach=false;
    petting=true;
@@ -900,7 +2026,6 @@ function updatePlayer(dt){
    updatePose(me,dt,false,false,true,true);
    say('❤️');
   }
-
   return;
  }
 
@@ -908,11 +2033,7 @@ function updatePlayer(dt){
  let side=(keys.d?1:0)-(keys.a?1:0)+joyX;
 
  const inputLength=Math.hypot(forward,side);
-
- if(inputLength>1){
-  forward/=inputLength;
-  side/=inputLength;
- }
+ if(inputLength>1){forward/=inputLength;side/=inputLength;}
 
  const mv=getMovement(forward,side);
  const moving=Math.hypot(mv.x,mv.z)>.08;
@@ -920,14 +2041,15 @@ function updatePlayer(dt){
  const movementLocked=beingPetted||petting;
 
  if(moving&&!movementLocked){
-  me.group.position.x+=mv.x*speed*dt;
-  me.group.position.z+=mv.z*speed*dt;
+  const nextX=me.group.position.x+mv.x*speed*dt;
+  const nextZ=me.group.position.z+mv.z*speed*dt;
+
+  if(canMoveTo(nextX,me.group.position.z))me.group.position.x=nextX;
+  if(canMoveTo(me.group.position.x,nextZ))me.group.position.z=nextZ;
 
   const desiredYaw=Math.atan2(mv.x,mv.z);
-
   let difference=desiredYaw-me.group.rotation.y;
   difference=Math.atan2(Math.sin(difference),Math.cos(difference));
-
   me.group.rotation.y+=difference*Math.min(1,dt*12);
  }
 
@@ -948,9 +2070,7 @@ function updatePlayer(dt){
   me.group.position.y=0;
  }
 
- if((beingPetted||petting)&&remote){
-  faceCharacter(me,remote,dt,12);
- }
+ if((beingPetted||petting)&&remote)faceCharacter(me,remote,dt,12);
 
  me.moving=moving&&!movementLocked;
 
@@ -966,7 +2086,6 @@ function updateRemote(dt){
  remote.group.position.x=THREE.MathUtils.lerp(
   remote.group.position.x,remoteTarget.x,Math.min(1,dt*8)
  );
-
  remote.group.position.z=THREE.MathUtils.lerp(
   remote.group.position.z,remoteTarget.z,Math.min(1,dt*8)
  );
@@ -977,7 +2096,7 @@ function updateRemote(dt){
  if(remoteFacesMe&&me){
   faceCharacter(remote,me,dt,10);
  }else{
-  let d=remoteTarget.yaw-remote.group.rotation.y;
+    let d=remoteTarget.yaw-remote.group.rotation.y;
   d=Math.atan2(Math.sin(d),Math.cos(d));
   remote.group.rotation.y+=d*Math.min(1,dt*8);
  }
@@ -988,438 +2107,139 @@ function updateRemote(dt){
   remote,dt,
   remoteIsInitiator?false:remoteTarget.moving,
   remoteIsInitiator?false:remoteTarget.running,
-  remoteKneeling,
-  remoteIsInitiator
+  remoteKneeling,remoteIsInitiator
  );
+ if(remoteDecorating)applyDecoratingPose(remote,clockTime.value);
 }
-
-const target=new THREE.Vector3();
-const desired=new THREE.Vector3();
 
 function updateCamera(dt){
  if(!me)return;
 
- // Камера підлаштована під зріст персонажів 4.2.
- target.set(
+ const horizontalDirection=new THREE.Vector3(
+  Math.sin(cameraYaw),0,Math.cos(cameraYaw)
+ );
+
+ if(firstPerson){
+  const eyeHeight=me.kneelBlend?2.15:3.55;
+  const headMotion=petting
+   ?Math.sin(me.headBobTime||0)*.045
+   :0;
+
+  camera.position.set(
+   me.group.position.x+horizontalDirection.x*headMotion,
+   me.group.position.y+eyeHeight,
+   me.group.position.z+horizontalDirection.z*headMotion
+  );
+
+  const lookDirection=new THREE.Vector3(
+   horizontalDirection.x,
+   -.075,
+   horizontalDirection.z
+  );
+
+  camera.lookAt(
+   camera.position.x+lookDirection.x*10,
+   camera.position.y+lookDirection.y*10,
+   camera.position.z+lookDirection.z*10
+  );
+  return;
+ }
+
+ const targetHeight=me.kneelBlend?1.1:2.15;
+ const target=new THREE.Vector3(
   me.group.position.x,
-  me.group.position.y+2.9-(me.kneelBlend||0)*.42,
+  me.group.position.y+targetHeight,
   me.group.position.z
  );
 
- const cameraDistance=13.5;
- const h=Math.cos(cameraPitch)*cameraDistance;
+ const distance=8.5;
+ const horizontalDistance=Math.cos(cameraPitch)*distance;
+ const verticalDistance=Math.sin(cameraPitch)*distance;
 
- desired.set(
-  target.x-Math.sin(cameraYaw)*h,
-  target.y+Math.sin(cameraPitch)*cameraDistance,
-  target.z-Math.cos(cameraYaw)*h
+ const desiredPosition=new THREE.Vector3(
+  target.x-horizontalDirection.x*horizontalDistance,
+  target.y+verticalDistance,
+  target.z-horizontalDirection.z*horizontalDistance
  );
 
- camera.position.lerp(desired,1-Math.exp(-dt*9));
+ camera.position.lerp(desiredPosition,Math.min(1,dt*7));
  camera.lookAt(target);
 }
 
-function updateSnow(dt){
- if(snowPoints){
-  const p=snowPoints.geometry.attributes.position.array;
+function updateHUD(){
+ if(!me)return;
 
-  for(let i=0;i<p.length;i+=3){
-   p[i+1]-=dt*1.35;
-   p[i]+=Math.sin(performance.now()*.0005+i)*dt*.10;
-   p[i+2]+=.08*dt;
+ const distanceToRing=me.group.position.distanceTo(
+  new THREE.Vector3(0,0,-110)
+ );
 
-   if(p[i+1]<1){
-    p[i+1]=25+Math.random()*4;
-    p[i]=me
-     ?me.group.position.x+(Math.random()-.5)*90
-     :(Math.random()-.5)*90;
-   }
-  }
-
-  snowPoints.geometry.attributes.position.needsUpdate=true;
+ if(distanceToRing<8){
+  showMessage('Тут починається наша маленька вічність ❤️');
+ }else{
+  hideMessage();
  }
-
- if(windParticles){
-  const a=windParticles.geometry.attributes.position.array;
-
-  for(let i=0;i<a.length;i+=3){
-   a[i]+=.35*dt;
-   a[i+2]+=.16*dt;
-
-   if(a[i]>55)a[i]=-55;
-   if(a[i+2]>55)a[i+2]=-55;
-  }
-
-  windParticles.geometry.attributes.position.needsUpdate=true;
- }
-}
-
-function updatePetButton(){
- const button=$('pet');
-
- if(!started||!me||!remote||!me.loaded||!remote.loaded){
-  button.style.display='none';
-  return;
- }
-
- button.style.display='block';
- button.textContent=pettingApproach
-  ?'СКАСУВАТИ'
-  :petting
-   ?'ЗАВЕРШИТИ'
-   :'ПЕСТИТИ ❤️';
-}
-
-function togglePetting(){
- if(!me||!remote)return;
-
- if(petting||pettingApproach){
-  const wasPetting=petting;
-
-  petting=false;
-  pettingApproach=false;
-  remoteTarget.petting=false;
-  remoteTarget.kneeling=false;
-  beingPetted=false;
-  me.moving=false;
-  running=false;
-
-  say(wasPetting?'Дія завершена ❤️':'Підхід скасовано');
-  return;
- }
-
- if(!me.loaded||!remote.loaded){
-  say('Зачекай, персонажі ще завантажуються');
-  return;
- }
-
- running=false;
- kneeling=false;
- jumping=false;
- jumpVelocity=0;
- me.group.position.y=0;
- joyX=0;
- joyY=0;
-
- $('joyKnob').style.transform='translate(0px,0px)';
-
- petting=false;
- beingPetted=false;
- pettingApproach=true;
- remoteTarget.petting=false;
-
- say('Підходжу ближче ❤️');
 }
 
 function animate(){
  requestAnimationFrame(animate);
 
- if(!started)return;
-
- const dt=Math.min(clock.getDelta(),.04);
-
+ const dt=Math.min(clock.getDelta(),.05);
  clockTime.value+=dt;
 
- updatePlayer(dt);
- updateRemote(dt);
- updateCamera(dt);
- updateSnow(dt);
- updatePetButton();
-
- if(connection?.open&&me&&performance.now()-lastSend>60){
-  connection.send({
-   x:me.group.position.x,
-   z:me.group.position.z,
-   yaw:me.group.rotation.y,
-   moving:me.moving,
-   running:pettingApproach||petting||beingPetted?false:running,
-   kneeling:pettingApproach||petting||beingPetted?false:kneeling,
-   petting:!!petting
-  });
-
-  lastSend=performance.now();
+ if(started){
+  updatePlayer(dt);
+  updateRemote(dt);
+  updateCamera(dt);
+  updateHUD();
  }
 
- renderer.render(scene,camera);
+ if(snow){
+  const positions=snow.geometry.attributes.position.array;
+
+  for(let i=0;i<snowCount;i++){
+   positions[i*3+1]-=snowSpeeds[i]*dt;
+   positions[i*3]+=Math.sin(clockTime.value+snowOffsets[i])*.12*dt;
+
+   if(positions[i*3+1]<0){
+    positions[i*3+1]=snowHeight;
+    positions[i*3]=THREE.MathUtils.randFloatSpread(1000);
+    positions[i*3+2]=THREE.MathUtils.randFloatSpread(1000);
+   }
+  }
+
+  snow.geometry.attributes.position.needsUpdate=true;
+ }
+
+ if(renderer&&scene&&camera){
+  renderer.render(scene,camera);
+ }
 }
 
 function startGame(){
  if(started)return;
-
  started=true;
- $('center').style.display='none';
 
+ $('startScreen').style.display='none';
+ $('gameUI').style.display='block';
+
+ initThree();
  createWorld();
- setRole(true);
- connectEvents();
- updateCamera(.1);
+ createCharacters();
+ setupControls();
+
  animate();
-}
 
-function connectEvents(){
- if(eventsConnected)return;
- eventsConnected=true;
-
- window.addEventListener('keydown',e=>{
-  if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;
-
-  const k=e.key.toLowerCase();
-  keys[k]=true;
-
-  if(k===' '&&!jumping&&!kneeling&&!beingPetted&&!petting&&!pettingApproach){
-   jumping=true;
-   jumpVelocity=7;
-  }
-
-  if(k==='shift'&&!pettingApproach&&!petting&&!beingPetted){
-   running=true;
-  }
-
-  if(k==='c'&&!pettingApproach&&!petting&&!beingPetted){
-   kneeling=true;
-   jumping=false;
-   jumpVelocity=0;
-   $('kneel').textContent='ВСТАТИ';
-  }
- });
-
- window.addEventListener('keyup',e=>{
-  const k=e.key.toLowerCase();
-  keys[k]=false;
-
-  if(k==='shift')running=false;
-
-  if(k==='c'){
-   kneeling=false;
-   $('kneel').textContent='НА КОЛІНА';
-  }
- });
-
- const area=$('joyArea');
- const knob=$('joyKnob');
-
- function moveJoy(e){
-  const rect=area.getBoundingClientRect();
-
-  const centerX=rect.left+rect.width/2;
-  const centerY=rect.top+rect.height/2;
-
-  let dx=e.clientX-centerX;
-  let dy=e.clientY-centerY;
-
-  const max=rect.width*.34;
-  const distance=Math.hypot(dx,dy);
-
-  if(distance>max){
-   dx=dx/distance*max;
-   dy=dy/distance*max;
-  }
-
-  let nx=dx/max;
-  let ny=dy/max;
-
-  const magnitude=Math.hypot(nx,ny);
-  const deadZone=.10;
-
-  if(magnitude<deadZone){
-   nx=0;
-   ny=0;
-  }else{
-   const adjusted=(magnitude-deadZone)/(1-deadZone);
-   nx=nx/magnitude*adjusted;
-   ny=ny/magnitude*adjusted;
-  }
-
-  joyX=THREE.MathUtils.clamp(nx,-1,1);
-  joyY=THREE.MathUtils.clamp(ny,-1,1);
-
-  knob.style.transform=`translate(${dx}px,${dy}px)`;
- }
-
- function resetJoy(){
-  joyX=0;
-  joyY=0;
-  joyPointer=null;
-  knob.style.transform='translate(0px,0px)';
- }
-
- area.addEventListener('pointerdown',e=>{
-  e.preventDefault();
-  e.stopPropagation();
-
-  if(joyPointer!==null)return;
-
-  joyPointer=e.pointerId;
-  area.setPointerCapture(e.pointerId);
-  moveJoy(e);
- });
-
- area.addEventListener('pointermove',e=>{
-  if(e.pointerId===joyPointer){
-   e.preventDefault();
-   moveJoy(e);
-  }
- });
-
- area.addEventListener('pointerup',e=>{
-  if(e.pointerId===joyPointer)resetJoy();
- });
-
- area.addEventListener('pointercancel',e=>{
-  if(e.pointerId===joyPointer)resetJoy();
- });
-
- area.addEventListener('lostpointercapture',e=>{
-  if(e.pointerId===joyPointer)resetJoy();
- });
-
- const canvas=renderer.domElement;
-
- canvas.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='mouse'&&e.button!==0)return;
-  if(cameraPointer!==null)return;
-
-  cameraPointer=e.pointerId;
-  lastPointerX=e.clientX;
-  lastPointerY=e.clientY;
-
-  canvas.setPointerCapture(e.pointerId);
- });
-
- canvas.addEventListener('pointermove',e=>{
-  if(e.pointerId!==cameraPointer)return;
-
-  const dx=e.clientX-lastPointerX;
-  const dy=e.clientY-lastPointerY;
-
-  lastPointerX=e.clientX;
-  lastPointerY=e.clientY;
-
-  cameraYaw-=dx*.008;
-  cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.006,-.25,.85);
- });
-
- const stopCam=e=>{
-  if(e.pointerId===cameraPointer)cameraPointer=null;
- };
-
- canvas.addEventListener('pointerup',stopCam);
- canvas.addEventListener('pointercancel',stopCam);
- canvas.addEventListener('lostpointercapture',stopCam);
-
- $('jump').addEventListener('pointerdown',e=>{
-  e.preventDefault();
-  e.stopPropagation();
-
-  if(!jumping&&!kneeling&&!beingPetted&&!petting&&!pettingApproach){
-   jumping=true;
-   jumpVelocity=7;
-  }
- });
-
- $('run').addEventListener('pointerdown',e=>{
-  e.preventDefault();
-  e.stopPropagation();
-
-  if(!pettingApproach&&!petting&&!beingPetted)running=true;
- });
-
- ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>{
-  $('run').addEventListener(ev,()=>running=false);
- });
-
- $('kneel').addEventListener('pointerdown',e=>{
-  e.preventDefault();
-  e.stopPropagation();
-
-  if(pettingApproach||petting||beingPetted)return;
-
-  kneeling=!kneeling;
-
-  if(kneeling){
-   jumping=false;
-   jumpVelocity=0;
-   me.group.position.y=0;
-  }
-
-  $('kneel').textContent=kneeling?'ВСТАТИ':'НА КОЛІНА';
- });
-
- $('pet').addEventListener('pointerdown',e=>{
-  e.preventDefault();
-  e.stopPropagation();
-  togglePetting();
- });
-
- $('switchCharacter').addEventListener('pointerdown',e=>{
-  e.preventDefault();
-  e.stopPropagation();
-  switchTestCharacter();
- });
-
- $('action').addEventListener('click',e=>{
-  e.stopPropagation();
-  say('Тут на тебе чекає сюрприз ❤️');
- });
-
- window.addEventListener('resize',()=>{
-  if(!camera||!renderer)return;
-
-  camera.aspect=innerWidth/innerHeight;
-  camera.updateProjectionMatrix();
-
-  renderer.setSize(innerWidth,innerHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
- });
-}
-
-function handleConnection(conn){
- connection=conn;
-
- conn.on('open',()=>{
-  network('Гравці з’єднані ❤️');
-  say('Ви тепер разом у грі!');
-  $('switchCharacter').style.display='none';
- });
-
- conn.on('data',d=>{
-  if(!d||typeof d.x!=='number'||typeof d.z!=='number')return;
-
-  remoteTarget.x=d.x;
-  remoteTarget.z=d.z;
-  remoteTarget.yaw=Number(d.yaw)||0;
-  remoteTarget.moving=!!d.moving;
-  remoteTarget.running=!!d.running;
-  remoteTarget.kneeling=!!d.kneeling;
-  remoteTarget.petting=!!d.petting;
-
-  beingPetted=!!d.petting;
- });
-
- conn.on('close',()=>{
-  connection=null;
-  beingPetted=false;
-  petting=false;
-  pettingApproach=false;
-  remoteTarget.petting=false;
-
-  network('З’єднання завершено');
-  say('Гравець відключився');
- });
-
- conn.on('error',()=>network('Помилка з’єднання'));
+ say('Ласкаво просимо до нашої маленької вічності ❤️');
 }
 
 function setupMultiplayer(){
  $('createRoom').addEventListener('click',()=>{
   if(!started)startGame();
-  if(peer)return;
 
-  const room='eternity-'+Math.random().toString(36).slice(2,8);
+  if(peer)peer.destroy();
 
-  $('roomCode').value=room;
-  peer=new Peer(room);
-  $('switchCharacter').style.display='none';
+  peer=new Peer();
+  setRole(true);
 
   network('Створюємо кімнату...');
 
@@ -1429,11 +2249,7 @@ function setupMultiplayer(){
   });
 
   peer.on('connection',conn=>{
-   if(connection){
-    conn.close();
-    return;
-   }
-
+   if(connection){conn.close();return;}
    handleConnection(conn);
   });
 
