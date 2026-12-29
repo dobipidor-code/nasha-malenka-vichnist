@@ -559,8 +559,7 @@ function createLake(){
  const ice=new THREE.Mesh(
   new THREE.CircleGeometry(29,96),
   new THREE.MeshPhysicalMaterial({
-   color:0x8fc8e3,metalness:.3,roughness:.16,
-      clearcoat:1,clearcoatRoughness:.08,
+   color:0x8fc8e3,metalness:.3,roughness:.16,   clearcoat:1,clearcoatRoughness:.08,
    transparent:true,opacity:.92
   })
  );
@@ -1121,8 +1120,7 @@ function registerVillageObjects(model){
  const houseMeshes=[];const benchMeshes=[];
  model.traverse(obj=>{
   if(!obj.isMesh)return;
-  const name=(obj.name+' '+(obj.parent?.name||'')).toLowerCase();
-    if(name.includes('mountain-guesthouse')||/guesthouse|house|building|cabin|hut|будинок|будино|хата|домик/.test(name))houseMeshes.push(obj);
+  const name=(obj.name+' '+(obj.parent?.name||'')).toLowerCase();  if(name.includes('mountain-guesthouse')||/guesthouse|house|building|cabin|hut|будинок|будино|хата|домик/.test(name))houseMeshes.push(obj);
   if(name.includes('carved-village-bench'))benchMeshes.push(obj);
  });
 
@@ -1533,8 +1531,7 @@ function createQuestMarker(position,index){
  const ring=new THREE.Mesh(
   new THREE.TorusGeometry(.62,.075,10,32),
   new THREE.MeshStandardMaterial({
-   color,emissive:color,emissiveIntensity:.85,
-    actions.innerHTML='';
+   color,emissive:color,emissiveIntensity:.85, actions.innerHTML='';
 
  const close=document.createElement('button');
  close.className='letterButton';
@@ -2095,8 +2092,7 @@ function updateRemote(dt){
 
  if(remoteFacesMe&&me){
   faceCharacter(remote,me,dt,10);
- }else{
-    let d=remoteTarget.yaw-remote.group.rotation.y;
+ }else{  let d=remoteTarget.yaw-remote.group.rotation.y;
   d=Math.atan2(Math.sin(d),Math.cos(d));
   remote.group.rotation.y+=d*Math.min(1,dt*8);
  }
